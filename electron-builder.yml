@@ -8,17 +8,18 @@ toolsets:
 directories:
   output: out/f9
 files:
-  - dist/src/**/*
-  - dist/renderer/**/*
-  - resources/fonts/**/*
-  - resources/licenses/**/*
-  - assets/icons/*.png
-  - LICENSE
-  - THIRD_PARTY_NOTICES.md
-  - package.json
+  - &main-code dist/src/**/*
+  - &renderer dist/renderer/**/*
+  - &fonts resources/fonts/**/*
+  - &resource-licenses resources/licenses/**/*
+  - &icons assets/icons/*.png
+  - &license LICENSE
+  - &third-party-notices THIRD_PARTY_NOTICES.md
+  - &manifest package.json
 asar: true
 asarUnpack:
   - '**/*.node'
+afterPack: scripts/check-windows-package.cjs
 npmRebuild: false
 linux:
   icon: assets/icons
@@ -30,7 +31,16 @@ appImage:
   executableArgs: []
 
 win:
+  # An exclusion-only platform matcher causes electron-builder to include the entire checkout.
   files:
+    - *main-code
+    - *renderer
+    - *fonts
+    - *resource-licenses
+    - *icons
+    - *license
+    - *third-party-notices
+    - *manifest
     - "!**/prebuilds/linux*.node"
     - "!**/prebuilds/darwin*.node"
     - "!**/prebuilds/win32-arm64.node"
