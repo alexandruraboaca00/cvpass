@@ -24,6 +24,25 @@ workflow now installs `poppler-utils` before running the same F7/F8 checks.
 Packaged GUI, AppImage and cross-platform jobs were skipped in that run and
 require a new result.
 
+Run [44627398868](https://github.com/alexandruraboaca00/cvpass/actions/runs/44627398868)
+at `9d4beba5b8fc516b22feedd36fe558ac26e03feb` passed TypeScript, build,
+194 source tests (zero failures or skips), 33 PDFs (7 F7 and 26 F8),
+10 packaged GUI tests, and AppImage build and checksum. The AppImage was
+162157885 bytes, SHA-256
+`072e2036208330a8c1e4519c057a614236ea1fd73570c9993ff3726296dfe51b`.
+The separate AppImage launch found Chromium running with `--no-sandbox`
+and failed. The locked electron-builder launcher adds that flag when its
+`unshare -Ur true` probe fails. AppArmor's user namespace restriction is
+the suspected runner cause. Native FUSE and both interoperability jobs
+were skipped.
+
+The local workflow correction attaches a user namespace profile to the CI
+AppImage when the runner enables the AppArmor restriction. The launch
+assertions remain mandatory. The workflow also runs the AppImage inventory
+checks for bundled files and resource parity independently of the GUI suite.
+PDF privacy assertions passed for the synthetic corpus. The new AppImage
+inventory step and end-to-end interoperability still require CI evidence.
+
 Local Linux 0.2.0 AppImage built: 162162672 bytes; SHA-256
 `a910874057526fbe9d87de80ef13177f4b97faf1d7067b06272f50ca0a4087dc`.
 F1–F9 offline regression: **228 tests PASS** (3 F1 + 192 domain/application/
