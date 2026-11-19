@@ -77,6 +77,52 @@ with bytes matching the source ICO.
   Electron remains pinned to the validated version for this candidate.
   [Electron advisory](https://github.com/advisories/GHSA-jr5w-w6x2-84p9)
 
+## Installed-application follow-up
+
+The user reviewed the screenshots and confirmed the NSIS wizard opened, the
+per-user installation completed in `%LOCALAPPDATA%\Programs\CVPass`, the Start
+menu icon was correct, and CVPass opened with the library visible. Strictly
+non-elevated installation remains unchecked and is non-blocking for this phase.
+
+- **AUTO PASS, installed smoke.** The installed executable, ASAR and SQLite
+  addon matched the unpacked candidate by SHA-256. The installed executable
+  passed the smoke with Chromium sandbox active and temporary profiles. This
+  verified SQLite persistence, GUI create/Confirm/Cancel, both PDF templates,
+  and own PDF/project/workspace restore and reopen. The existing ten F9 GUI
+  results cover section editing, selective profile copy, independence, draft
+  recovery, revision restore and language workflows on the matching build.
+- **AUTO PASS, independent PDF reader.** Windows.Data.Pdf rendered all pages
+  of the installed smoke's Simple (2 pages) and Lateral (1 page) sample exports.
+  PDF.js separately found an image and two link annotations in each sample.
+  The smoke tested both templates with a separate 48-paragraph multipage CV.
+  A second fixture verified both list items and PDF structure tags for lists
+  in the two templates.
+- **AUTO PASS, renderer offline.** With Playwright reporting
+  `navigator.onLine === false`, the installed renderer imported a synthetic
+  project, generated a preview and exported project and PDF files at temporary
+  paths with spaces, Spanish and Romanian characters. The files had a single
+  extension, and PDF bytes matched the preview SHA-256. This test supplied
+  file paths programmatically. The English interface also loaded while the CV
+  retained Spanish. Physical disconnection remains unchecked.
+- **Visual review.** Synthetic captures showed the library, editor, language
+  selector, master profile and both previews. The installed smoke repeated
+  sizing checks at 1366×768 and 1920×1080 with 100%, 125% and 150% software
+  scaling. Physical Windows display scaling remains unchecked.
+- **Native dialogs, partial.** Windows UI Automation cancelled a real Save As
+  dialog. The automation could not reliably control native file selection and
+  save confirmation. The isolated test instance was stopped after the dialog
+  persisted. Native selection of project and photo files and native confirmation
+  of names and extensions remain unchecked.
+- **Uninstall target identified.** The current user's registration points to
+  `%LOCALAPPDATA%\Programs\CVPass\Uninstall CVPass.exe`, and the default
+  `%APPDATA%\CVPass\library\library.sqlite3` exists. NSIS shares its install
+  identity within the same user account. A second directory alone would still
+  target the current installation. Local uninstall/reinstall requires a
+  separate Windows user or VM, or explicit approval for the active installation.
+
+Synthetic evidence is local under `out/windows-local/smoke-installed/` and
+`out/windows-local/renderer-offline/`.
+
 ## W-01–W-20 on this Windows 11 client
 
 See [VALIDATION.md](VALIDATION.md) for prior CI evidence. The manual column
@@ -84,7 +130,7 @@ requires direct observation on this client.
 
 | ID | Criterion | AUTO on Windows 11 | MANUAL on Windows 11 |
 |---|---|---|---|
-| W-01 | Start | PASS, unpacked application | NO VALIDADO |
+| W-01 | Start | PASS, installed application with isolated data | PASS, application opened and library visible |
 | W-02 | SQLite | PASS, direct probe and packaged worker | NO VALIDADO |
 | W-03 | Create CV | PASS, synthetic GUI | NO VALIDADO |
 | W-04 | Confirm/Cancel | PASS, exact saved state | NO VALIDADO |
@@ -98,16 +144,17 @@ requires direct observation on this client.
 | W-12 | Library backup | PASS, empty workspace restore and reopen | NO VALIDADO |
 | W-13 | Photo/assets | PASS, synthetic packaged photo and backup | NO VALIDADO |
 | W-14 | Languages | PASS, UI and document languages, sensitive decisions and persistence | NO VALIDADO |
-| W-15 | Installer | PASS, structure, integrity, signature and icon checks | NO VALIDADO |
+| W-15 | Installer | PASS, structure, integrity, signature and icon checks | PASS, wizard, per-user install and Start menu icon. Strict non-elevation unchecked |
 | W-16 | Uninstaller | NO VALIDADO | NO VALIDADO |
 | W-17 | Portable | PASS, build, checksum and signature checks | NO VALIDADO |
-| W-18 | Offline | Zero renderer HTTP. OS disconnection NO VALIDADO | NO VALIDADO |
+| W-18 | Offline | PASS, renderer offline emulation and zero HTTP in installed smoke. OS disconnection NO VALIDADO | NO VALIDADO |
 | W-19 | Linux ↔ Windows | Prior CI PASS. Updated source NO VALIDADO | NO VALIDADO |
 | W-20 | GUI/scaling | PASS, software factors and bounds | NO VALIDADO |
 
-Windows 10 x64 client acceptance and the Linux regression after the local
-packaging and harness changes are pending. Windows 11 manual installation,
-functional acceptance, offline, physical scaling and uninstall/reinstall remain
-open until observed.
+Windows 10 x64 client acceptance is pending. The Windows workflow now includes
+Linux type checking, the full source suite and packaged F9 GUI before
+interoperability. The current revision has no Linux CI result. Windows 11
+offline at OS level, physical scaling, native file selection and uninstall
+retention remain open.
 
 **WINDOWS 0.2.0 NOT READY**

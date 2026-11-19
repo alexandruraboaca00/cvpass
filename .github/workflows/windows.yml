@@ -23,7 +23,16 @@ jobs:
       - run: npm install --global npm@12.2.1
       - run: npm ci
       - run: npm run setup:electron
-      - run: npm run build
+      - name: Linux source and SQLite regression
+        run: |
+          npm run typecheck
+          npm test
+      - name: Linux packaged GUI regression
+        run: |
+          npm run package:linux
+          sudo chown root:root out/f9/linux-unpacked/chrome-sandbox
+          sudo chmod 4755 out/f9/linux-unpacked/chrome-sandbox
+          xvfb-run -a npm run test:f9:ui
       - name: Synthetic Linux Chromium PDF and complete projects
         run: xvfb-run -a node_modules/.bin/electron --no-sandbox dist/tests/platform-interop-electron.js
         env:

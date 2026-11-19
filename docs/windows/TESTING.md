@@ -60,8 +60,15 @@ fresh temporary user-data directories. Set `CVPASS_EXECUTABLE` to test the
 installed executable with the same isolation. The client test records renderer
 HTTP requests. OS-level egress blocking and the default roaming library remain
 part of the Windows CI run. Disconnect manually for the client offline test.
-Playwright selects paths programmatically. Record native file pickers, physical
-display scale, shortcuts and taskbar behavior during the manual session.
+Playwright selects paths programmatically in the standard smoke. Use synthetic
+data and a fresh profile for a native picker check. A second directory on the
+same user account shares the NSIS install identity. Use a separate account or
+VM to test uninstall and reinstall while a regular installation is in use.
+
+The Linux leg of the Windows candidate workflow runs typecheck, the full
+source suite and the packaged F9 GUI with Chromium sandboxing before producing
+Linux-to-Windows interoperability fixtures. Record its result for the exact
+revision under review.
 
 If an existing checkout switched from `main` and gets
 `RENDER_RESOURCE_INTEGRITY`, compare `git ls-files --eol resources/fonts/OFL.txt`
