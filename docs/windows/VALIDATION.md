@@ -16,6 +16,14 @@ F9 GUI, AppImage build and checksum, extract-and-run, and interoperability.
 It also attempts native FUSE launch when the runner exposes an accessible
 device. The receipt below is historical.
 
+Run [44626515763](https://github.com/alexandruraboaca00/cvpass/actions/runs/44626515763)
+at `e43970926637f332caac0e2149bcf28eb91bac10` passed TypeScript, build and
+194 Linux tests (zero failures or skips). F7 Chromium rendering passed.
+Independent inspection stopped at `spawnSync pdfinfo ENOENT`. The Linux
+workflow now installs `poppler-utils` before running the same F7/F8 checks.
+Packaged GUI, AppImage and cross-platform jobs were skipped in that run and
+require a new result.
+
 Local Linux 0.2.0 AppImage built: 162162672 bytes; SHA-256
 `a910874057526fbe9d87de80ef13177f4b97faf1d7067b06272f50ca0a4087dc`.
 F1–F9 offline regression: **228 tests PASS** (3 F1 + 192 domain/application/
