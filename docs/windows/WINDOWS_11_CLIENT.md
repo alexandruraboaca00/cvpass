@@ -144,10 +144,10 @@ The matrix carries forward verified evidence for the unchanged Windows artifact.
 | W-13 | Photo/assets | PASS | Packaged photo and backup checks |
 | W-14 | Languages | PASS | UI and document locales and persisted decisions |
 | W-15 | Installer | PASS | User observed wizard, per-user install, Start menu icon and launch. Strict non-elevation remains unchecked and is non-blocking for this phase |
-| W-16 | Uninstall/reinstall | PENDING | Library retention and reinstall on an isolated standard account |
-| W-17 | Portable | PENDING | Build, checksum and signature passed. Launch and roaming data behavior for the current artifact still need evidence |
+| W-16 | Uninstall/reinstall | PENDING on Windows 11 | Uninstall retention passed in CI. Isolated standard-account uninstall and reinstall remain on the client |
+| W-17 | Portable | PENDING on Windows 11 | Build, checksum and signature passed. CI also verified launch and roaming data. Isolated client launch remains |
 | W-18 | Offline | PENDING | Renderer offline emulation passed. Physical disconnection remains |
-| W-19 | Linux and Windows interoperability | PENDING | Historical CI passed. Current revision requires a new green run |
+| W-19 | Linux and Windows interoperability | PASS (CI) | Export and import in both directions on [run 44629022556](https://github.com/alexandruraboaca00/cvpass/actions/runs/44629022556) |
 | W-20 | GUI/scaling and native controls | PENDING | Simulated scaling and native Save As cancellation passed. Physical scaling and native file selection/save confirmation remain |
 
 Windows support for 0.2.0 is scoped to **Windows 11 x64**. Windows 10 remains
@@ -156,7 +156,7 @@ gate. Native FUSE is **N/A** on a runner without device
 access. AppImage build, checksum and extract-and-run remain required.
 
 Follow [the remaining client checks](TESTING.md#controles-restantes-en-windows-11).
-Linux and current interoperability require a real green Actions run on the
-current revision.
+The current candidate passed Linux and two-way interoperability in
+[GitHub Actions](VALIDATION.md#linux-regression).
 
 **WINDOWS 0.2.0 NOT READY**

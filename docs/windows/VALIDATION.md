@@ -10,7 +10,10 @@ build, automated client results and manual acceptance against that installer.
 
 ## Linux regression
 
-**Current revision: PENDING.** The candidate workflow runs TypeScript,
+**Current candidate: PASS on Linux and for CI interoperability.** Manual
+Windows 11 client controls are tracked in the client report.
+
+The candidate workflow runs TypeScript,
 the full source suite and build, F7/F8 PDF rendering and inspection, packaged
 F9 GUI, AppImage build and checksum, extract-and-run, and interoperability.
 It also attempts native FUSE launch when the runner exposes an accessible
@@ -40,8 +43,29 @@ The local workflow correction attaches a user namespace profile to the CI
 AppImage when the runner enables the AppArmor restriction. The launch
 assertions remain mandatory. The workflow also runs the AppImage inventory
 checks for bundled files and resource parity independently of the GUI suite.
-PDF privacy assertions passed for the synthetic corpus. The new AppImage
-inventory step and end-to-end interoperability still require CI evidence.
+PDF privacy assertions passed for the synthetic corpus.
+
+Run [44629022556](https://github.com/alexandruraboaca00/cvpass/actions/runs/44629022556)
+at `7e3616ea040e3d6a492fb40ce785fb0baefc982c` passed the Linux job:
+TypeScript/build, 194 tests with zero failures or skips, 33 PDF checks,
+10 packaged GUI tests, AppImage build and checksum, package inventory,
+and synthetic Linux interoperability export. Inventory verified the
+bundled resources against source and excluded private data files and
+development materials. The AppImage was 162157885 bytes and matched the
+SHA-256 reported for run 44627398868. Both extract-and-run and native FUSE
+reopened a synthetic CV from outside the checkout. Both asserted that
+Chromium had no `--no-sandbox` switch and the process had no effective
+capabilities. The AppArmor profile applies only to the test AppImage on
+the hosted runner. No global AppArmor setting changes.
+
+The run concluded **success** on its first attempt. Windows verified the
+packaging allowlist, native SQLite, installation, installed workflows,
+firewall-isolated egress, uninstall retention and Portable roaming data.
+Windows imported and reopened the Linux-generated PDF, project and workspace
+fixtures. A fresh Linux job then imported and reopened the fixtures exported
+by Windows. The [interoperability proof artifact](https://github.com/alexandruraboaca00/cvpass/actions/runs/44629022556/artifacts/14582031049)
+contains the result. These Windows Server checks complement the Windows 11
+client evidence.
 
 Local Linux 0.2.0 AppImage built: 162162672 bytes; SHA-256
 `a910874057526fbe9d87de80ef13177f4b97faf1d7067b06272f50ca0a4087dc`.
