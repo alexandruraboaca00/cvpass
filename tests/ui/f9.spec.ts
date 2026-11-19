@@ -67,20 +67,29 @@ test('F9 AC-04 packaged SIGKILL offers a separate draft, confirmed-only PDF, rec
 });
 
 test('F9 crash after durable PDF write before ExportRecord, destination failure and cancel cannot announce success or damage CV',async()=>{
-  test.setTimeout(180000);const rig=await harness();const blocked=join(rig.dir,'unwritable');await mkdir(blocked);try{
+  test.setTimeout(180000);const rig=await harness();const blocked=join(rig.dir,'unwritable');try{
+    // Windows does not implement POSIX directory permissions. A missing parent still exercises the real writer.
+    if(process.platform!=='win32')await mkdir(blocked);
     const f=completeProjectFixture();if(f.snapshot.scope!=='workspace')throw Error();const p=projectForCv(f.snapshot,f.snapshot.workspace.cvOrder[0]!);if(p.scope!=='cv')throw Error();p.cv.name='F9 crash export';await importReview(rig.page,encodeCvproj({...f,snapshot:p},f.ctx.now()),'crash-export.cvproj');await template(rig.page,'simple');const before=await current(rig.page),panel=await preview(rig.page);
     await rig.destination(null);await panel.getByRole('button',{name:'Exportar PDF',exact:true}).click();await expect(panel.locator('[data-export-sha256]')).toHaveCount(0);
-    await chmod(blocked,0o500);await rig.app.evaluate(({dialog},path)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:path});},join(blocked,'file.pdf'));await panel.getByRole('button',{name:'Exportar PDF',exact:true}).click();await expect(panel.getByRole('alert')).toContainText('El CV confirmado se conserva');await expect(panel.locator('[data-export-sha256]')).toHaveCount(0);expect(await current(rig.page)).toEqual(before);await chmod(blocked,0o700);
+    if(process.platform!=='win32')await chmod(blocked,0o500);await rig.app.evaluate(({dialog},path)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:path});},join(blocked,'file.pdf'));await panel.getByRole('button',{name:'Exportar PDF',exact:true}).click();await expect(panel.getByRole('alert')).toContainText('El CV confirmado se conserva');await expect(panel.locator('[data-export-sha256]')).toHaveCount(0);expect(await current(rig.page)).toEqual(before);if(process.platform!=='win32')await chmod(blocked,0o700);
     const orphan=(await rig.destination('written-before-crash.pdf'))!,sha=await panel.getAttribute('data-sha256');
     // Test-only external connection holds the writer lock. No fault hook is added
     // to production IPC; file write completes while the receipt worker is waiting.
     await rig.app.evaluate(({app})=>{const require=process.getBuiltinModule('module').createRequire(app.getAppPath()+'/package.json'),Database=require('better-sqlite3');const db=new Database(app.getPath('userData')+'/library/library.sqlite3');db.exec('BEGIN IMMEDIATE');(globalThis as any).__f9Lock=db;});
     await panel.getByRole('button',{name:'Exportar PDF',exact:true}).click();await expect.poll(async()=>stat(orphan).then(s=>s.size,()=>0),{timeout:4000,intervals:[20,30,50]}).toBeGreaterThan(0);const bytes=new Uint8Array(await readFile(orphan));expect(digest(bytes)).toBe(sha);await expect(panel.locator('[data-export-sha256]')).toHaveCount(0);await rig.crash();await rig.launch();
     await rig.page.getByRole('complementary').getByRole('button',{name:/F9 crash export/}).click();expect(await current(rig.page)).toEqual(before);expect(await rig.page.evaluate(id=>window.cvforge.pdfRecords(id),before.id)).toEqual({ok:true,value:[]});await pdfProjection(bytes);
+    const reopened=await preview(rig.page);
+    if(process.platform!=='win32')await chmod(blocked,0o500);
+    await rig.app.evaluate(({dialog},path)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:path});},join(blocked,'retry.pdf'));
+    await reopened.getByRole('button',{name:'Exportar PDF',exact:true}).click();
+    await expect(reopened.getByRole('alert')).toContainText('El CV confirmado se conserva');
+    if(process.platform!=='win32')await chmod(blocked,0o700);
     const retry=await exported(rig,'registered-after-crash.pdf');const records=await rig.page.evaluate(id=>window.cvforge.pdfRecords(id),before.id);expect(records.ok&&records.value.length).toBe(1);expect(records.ok&&records.value[0]!.sha256).toBe(retry.sha256);expect(digest(new Uint8Array(await readFile(orphan)))).toBe(sha);
+    await expect(reopened.getByRole('alert')).toHaveCount(0);
     await rig.restart();expect(await rig.page.evaluate(id=>window.cvforge.pdfRecords(id),before.id)).toEqual(records);
     await writeFile(test.info().outputPath('export-crash.json'),JSON.stringify({actualProcessKilled:true,fileWritten:true,orphanPdfValid:true,receiptBeforeCrash:false,confirmedCvUnchanged:true,retryRecorded:true,durableAfterRestart:true,automaticPathReconciliation:false},null,2));
-  }finally{await chmod(blocked,0o700);await rig.dispose();}
+  }finally{if(process.platform!=='win32')await chmod(blocked,0o700);await rig.dispose();}
 });
 
 test('F9 AC-10 packaged import limits and ambiguity produce useful messages and no partial confirmation',async()=>{

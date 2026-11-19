@@ -30,7 +30,7 @@ export function PdfPreview({cv}:{cv:CvDocument}){
     <h2>{t('Vista previa PDF')}</h2><p role="status">{t(({empty:'Sin preview todavía',generating:'Generando PDF…',ready:'Preview lista',stale:'Preview desactualizada',error:'Error de preview'})[state])}</p>
     {error&&<p role="alert" data-error-code={error}>{t(operationErrorMessage(error,'No se pudo generar o guardar ({code}). El CV confirmado se conserva.'),{code:error})}</p>}
     {!['simple','lateral'].includes(cv.presentation.templateRef.id)&&<p>{t('Selecciona Simple o Lateral en Presentación para generar este CV.')}</p>}
-    <div className="actions"><button onClick={()=>setRetry(v=>v+1)}>{t(state==='error'?'Reintentar preview':'Actualizar preview')}</button><button className="primary" disabled={!ready||exporting} onClick={()=>{if(!current)return;setExporting(true);setReceipt('');void api.pdfExport(current.id,current.sha256).then(result=>{
+    <div className="actions"><button onClick={()=>setRetry(v=>v+1)}>{t(state==='error'?'Reintentar preview':'Actualizar preview')}</button><button className="primary" disabled={!ready||exporting} onClick={()=>{if(!current)return;setExporting(true);setError('');setReceipt('');void api.pdfExport(current.id,current.sha256).then(result=>{
       if(!result.ok){setError(result.error.code);return;}
       if(!result.value.cancelled)setReceipt(result.value.sha256!);
     }).finally(()=>setExporting(false));}}>{t('Exportar PDF')}</button></div>
