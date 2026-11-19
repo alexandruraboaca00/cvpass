@@ -1,10 +1,10 @@
 import test from 'node:test';
+import { tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
 import Database from 'better-sqlite3';
 import {join} from 'node:path';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {SqliteEngine,DATABASE_NAME} from '../src/adapters/sqlite/engine.js';
-import {SqliteLibraryRepository} from '../src/adapters/sqlite/repository.js';
 import {assertDataTree,canonical,emptyPersonal} from '../src/domain/index.js';
 import {libraryFixture} from './library-helpers.js';
 import {f9Workspace} from './f9-fixtures.js';
@@ -14,11 +14,17 @@ import {CoreEditorService} from '../src/application/editor.js';
 import {runtimeContext} from './library-helpers.js';
 
 test('F9 validated read cache isolates caller mutations, invalidates external writes and preserves CAS rollback',async t=>{
-  const directory=await mkdtemp('/tmp/cvforge-f9-cache-');t.after(()=>rm(directory,{recursive:true,force:true}));
-  const engine=await SqliteEngine.open(directory);t.after(()=>engine.close());
+  const directory=await mkdtemp(join(tmpdir(),'cvforge-f9-cache-'));
+  let engine: SqliteEngine | undefined, db: Database.Database | undefined;
+  t.after(async () => {
+    db?.close();
+    engine?.close();
+    await rm(directory,{recursive:true,force:true});
+  });
+  engine=await SqliteEngine.open(directory);
   const f=await libraryFixture(t),s=(await f.library.snapshot()).content;engine.commit(null,s);
   const a=engine.read()!;a.content.workspace.cvOrder=[];assert.notDeepEqual(engine.read()!.content.workspace.cvOrder,[]);
-  const db=new Database(join(directory,DATABASE_NAME));t.after(()=>db.close());
+  db=new Database(join(directory,DATABASE_NAME));
   db.prepare('UPDATE workspace SET generation=generation+1').run();assert.equal(engine.read()!.generation,1);
   assert.throws(()=>engine.commit(0,s),/LIBRARY_CONFLICT/);assert.equal(engine.read()!.generation,1);
   db.prepare('UPDATE entities SET name=? WHERE kind=?').run('invalid index','cv');assert.throws(()=>engine.read(),/STORAGE_INDEX_MISMATCH/);
@@ -33,7 +39,7 @@ test('F9 main-side snapshot cache uses exactly committed bytes and observes exte
   const f=await libraryFixture(t),r=(await f.repository.read())!,before=structuredClone(r.content);
   const save=f.repository.commit(r.generation,r.content);r.content.workspace.cvOrder=[];await save;
   assert.deepEqual((await f.repository.read())!.content,before);
-  const second=await SqliteLibraryRepository.open(f.directory);t.after(()=>second.close());const external=(await second.read())!;external.content.workspace.settings.uiLocale='en';await second.commit(external.generation,external.content);
+  const {repository:second}=await f.open();const external=(await second.read())!;external.content.workspace.settings.uiLocale='en';await second.commit(external.generation,external.content);
   assert.equal((await f.repository.read())!.content.workspace.settings.uiLocale,'en');
   const db=new Database(join(f.directory,DATABASE_NAME));db.prepare('UPDATE entities SET name=? WHERE kind=?').run('invalid external index','cv');db.close();await assert.rejects(f.repository.read(),/STORAGE_INDEX_MISMATCH/);
 });

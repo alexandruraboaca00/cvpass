@@ -19,9 +19,16 @@ test('F9 initial editor listing uses the validated index without transporting fu
 });
 test('F9 index invalidates external metadata changes and rejects corrupt indexed names',async t=>{
  const f=await libraryFixture(t);await f.repository.readIndex();const next=await f.open();await next.library.setUiLocale('en');assert.equal((await f.repository.readIndex())!.uiLocale,'en');
- const db=new Database(join(f.directory,DATABASE_NAME));t.after(()=>db.close());db.prepare('UPDATE entities SET name=? WHERE kind=?').run('Corrupt external metadata','cv');await assert.rejects(f.repository.readIndex(),/STORAGE_INDEX_MISMATCH/);
+ const db=new Database(join(f.directory,DATABASE_NAME));
+ try {
+   db.prepare('UPDATE entities SET name=? WHERE kind=?').run('Corrupt external metadata','cv');
+   await assert.rejects(f.repository.readIndex(),/STORAGE_INDEX_MISMATCH/);
+ } finally { db.close(); }
 });
 test('F9 lightweight listing still revalidates asset bytes after external writes',async t=>{
- const f=await libraryFixture(t);await f.repository.readIndex();const db=new Database(join(f.directory,DATABASE_NAME));t.after(()=>db.close());
- db.prepare('UPDATE blobs SET bytes=zeroblob(byte_length)').run();await assert.rejects(f.repository.readIndex());
+ const f=await libraryFixture(t);await f.repository.readIndex();const db=new Database(join(f.directory,DATABASE_NAME));
+ try {
+   db.prepare('UPDATE blobs SET bytes=zeroblob(byte_length)').run();
+   await assert.rejects(f.repository.readIndex());
+ } finally { db.close(); }
 });

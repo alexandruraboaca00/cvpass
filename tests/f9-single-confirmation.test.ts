@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { tmpdir } from 'node:os';
 import type {TestContext} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,rm} from 'node:fs/promises';
@@ -14,7 +15,7 @@ import type {LibraryContent} from '../src/application/contracts.js';
 
 const ctx={newId:randomUUID,now:()=> '2026-10-25T12:00:00.000Z'};
 async function fixture(t:TestContext){
-  const directory=await mkdtemp('/tmp/cvforge-f9-single-');let closed=false;
+  const directory=await mkdtemp(join(tmpdir(),'cvforge-f9-single-'));let closed=false;
   const control={armed:false,fail:false,changes:0,base:0,hook:undefined as undefined|(()=>void)};
   const engine=await SqliteEngine.open(directory,{transactionProbe(stage,db){
     if(!control.armed)return;

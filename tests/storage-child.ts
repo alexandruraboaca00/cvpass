@@ -1,5 +1,7 @@
 // Synthetic process harness. Never shipped as the application or used by a renderer.
 import { SqliteLibraryRepository } from '../src/adapters/sqlite/repository.js';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { SqliteEngine } from '../src/adapters/sqlite/engine.js';
 import { LibraryService } from '../src/application/library.js';
 import { cvprojCodec } from '../src/adapters/library-cvproj.js';
@@ -32,7 +34,10 @@ if (mode === 'crashDraft' || mode === 'createClose') {
   await repository.close(); process.disconnect?.();
 } else if (mode === 'interruptTransaction' || mode === 'diskFull') {
   const engine = await SqliteEngine.open(directory,{transactionProbe(stage,db) {
-    if (mode === 'interruptTransaction' && stage === 'afterEntities') process.kill(process.pid,'SIGKILL');
+    if (mode === 'interruptTransaction' && stage === 'afterEntities') {
+      writeFileSync(join(directory, 'interrupt-stage'), stage);
+      process.kill(process.pid, 'SIGKILL');
+    }
     if (mode === 'diskFull' && stage === 'beforeWrite') db.pragma(`max_page_count = ${Number(db.pragma('page_count',{simple:true}))}`);
   }});
   const before = engine.read(); if (!before) throw new Error('MISSING_SYNTHETIC_RECORD');

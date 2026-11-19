@@ -126,9 +126,9 @@ test('delete CV refuses unresolved drafts/pinned history and preserves a shared 
   assert.deepEqual((await repository.health()).integrity,['ok']);
 });
 test('concurrent repository generations cannot overwrite a newer library, even from another worker', async t => {
-  const {library,repository,directory} = await libraryFixture(t), stale = await library.snapshot();
-  const other = await SqliteLibraryRepository.open(directory); t.after(() => other.close());
-  const service = new LibraryService(other,runtimeContext,cvprojCodec), cv = stale.content.workspace.cvsById[stale.content.workspace.cvOrder[0]!]!;
+  const {library,repository,open} = await libraryFixture(t), stale = await library.snapshot();
+  const {library:service} = await open();
+  const cv = stale.content.workspace.cvsById[stale.content.workspace.cvOrder[0]!]!;
   await service.renameCv(cv.id,'Guardado por otra ventana',cv.revision);
   await assert.rejects(repository.commit(stale.generation,stale.content),/LIBRARY_CONFLICT/);
   assert.equal((await library.openCv(cv.id)).name,'Guardado por otra ventana');

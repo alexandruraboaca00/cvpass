@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
 import Database from 'better-sqlite3';
 import { mkdtemp, readdir, readFile, rm, writeFile, stat } from 'node:fs/promises';
@@ -9,8 +10,10 @@ import { migrations, STORAGE_SCHEMA_VERSION } from '../src/adapters/sqlite/migra
 import { stateFromProject } from '../src/application/library-state.js';
 import { completeProjectFixture } from './fixtures.js';
 
-async function directory(t: {after:(fn:()=>Promise<unknown>)=>void}): Promise<string> {
-  const dir = await mkdtemp('/tmp/cvforge-f3-migration-'); t.after(() => rm(dir,{recursive:true,force:true})); return dir;
+async function directory(t: {after:(fn:()=>Promise<unknown>)=>void}, close?: () => void): Promise<string> {
+  const dir = await mkdtemp(join(tmpdir(),'cvforge-f3-migration-'));
+  t.after(async () => { close?.(); await rm(dir,{recursive:true,force:true}); });
+  return dir;
 }
 async function seedV1(dir: string): Promise<ReturnType<typeof stateFromProject>> {
   const state = stateFromProject(completeProjectFixture());
@@ -20,17 +23,18 @@ async function seedV1(dir: string): Promise<ReturnType<typeof stateFromProject>>
   return state;
 }
 test('explicit v1 to current migration preserves real content and creates a consistent pre-migration WAL backup', async t => {
-  const dir = await directory(t), expected = await seedV1(dir);
+  let engine: SqliteEngine | undefined;
+  const dir = await directory(t, () => engine?.close()), expected = await seedV1(dir);
   const writer = new Database(join(dir,DATABASE_NAME));
   writer.pragma('journal_mode=WAL'); writer.prepare('UPDATE workspace SET generation=7').run();
-  const engine = await SqliteEngine.open(dir); writer.close(); t.after(async () => engine.close());
+  try { engine = await SqliteEngine.open(dir); } finally { writer.close(); }
   assert.deepEqual(engine.read(),{generation:7,content:expected});
   const backups = await readdir(join(dir,'migrations')); assert.equal(backups.length,1);
   const backup = new Database(join(dir,'migrations',backups[0]!),{readonly:true});
   assert.equal(backup.pragma('user_version',{simple:true}),1);
   assert.equal(backup.prepare('SELECT generation FROM workspace').pluck().get(),7);
   assert.equal(backup.pragma('integrity_check',{simple:true}),'ok'); backup.close();
-  assert.equal((await stat(join(dir,DATABASE_NAME))).mode & 0o777,0o600);
+  if (process.platform !== 'win32') assert.equal((await stat(join(dir,DATABASE_NAME))).mode & 0o777,0o600);
 });
 test('failed migration rolls back schema, data and ledger, retains backup and can retry safely', async t => {
   const dir = await directory(t), expected = await seedV1(dir);

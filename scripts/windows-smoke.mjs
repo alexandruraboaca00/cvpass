@@ -2,12 +2,45 @@ import {_electron as electron} from '@playwright/test';
 import {mkdir,mkdtemp,readFile,writeFile,readdir} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join,resolve} from 'node:path';import {createHash,randomUUID} from 'node:crypto';import assert from 'node:assert/strict';
 import {releaseDemo} from '../dist/tests/release-demo.js';import {cvprojCodec} from '../dist/src/adapters/library-cvproj.js';import {pdfProjection,visibleEquivalent} from '../dist/tests/ui/f9-harness.js';
 const output=resolve(process.env.CVPASS_SMOKE_OUTPUT??'out/windows'),executable=resolve(process.env.CVPASS_EXECUTABLE??'out/windows/win-unpacked/CVPass.exe');await mkdir(output,{recursive:true});const work=await mkdtemp(join(tmpdir(),'cvpass-smoke-')),version=JSON.parse(await readFile('package.json','utf8')).version,hash=b=>createHash('sha256').update(b).digest('hex');
-let app,page;const errors=[],requests=[];const start=async(custom,scale)=>{app=await electron.launch({chromiumSandbox:true,executablePath:executable,cwd:work,args:[...(scale?['--force-device-scale-factor='+scale]:[]),...(custom?['--user-data-dir='+custom]:[]),...(process.platform==='linux'?['--ozone-platform=x11']:[])],timeout:60000});page=await app.firstWindow();page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push(e.message));app.context().on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});await page.getByRole('heading',{name:'Tu biblioteca',exact:true}).waitFor();assert.equal(await page.locator('.brand').innerText(),'CVPass '+version);return app.evaluate(({app})=>({userData:app.getPath('userData'),platform:process.platform,napi:process.versions.napi,electron:process.versions.electron,noSandbox:app.commandLine.hasSwitch('no-sandbox')}));};
+// The Windows CI job shares its disposable roaming library with the uninstall and Portable tests.
+const windowsCi = process.platform === 'win32' && process.env.GITHUB_ACTIONS === 'true';
+const smokeLibrary = windowsCi ? undefined : join(work, 'library-profile');
+let app,page;
+const errors=[],requests=[];
+const start = async (custom = smokeLibrary, scale) => {
+  app = await electron.launch({
+    chromiumSandbox: true, executablePath: executable, cwd: work, timeout: 60000,
+    args: [
+      ...(scale ? ['--force-device-scale-factor=' + scale] : []),
+      ...(custom ? ['--user-data-dir=' + custom] : []),
+      ...(process.platform === 'linux' ? ['--ozone-platform=x11'] : []),
+    ],
+  });
+  const meta = await app.evaluate(({app}) => ({userData:app.getPath('userData'),platform:process.platform,napi:process.versions.napi,electron:process.versions.electron,noSandbox:app.commandLine.hasSwitch('no-sandbox')}));
+  assert.equal(meta.userData, custom ?? join(process.env.APPDATA, 'CVPass'));
+  page = await app.firstWindow();
+  page.setDefaultTimeout(30000);
+  page.on('pageerror', e => errors.push(e.message));
+  app.context().on('request', r => { if (/^https?:/.test(r.url())) requests.push(r.url()); });
+  await page.getByRole('heading', {name:'Tu biblioteca',exact:true}).waitFor();
+  assert.equal(await page.locator('.brand').innerText(), 'CVPass ' + version);
+  return {platform:meta.platform,napi:meta.napi,electron:meta.electron,noSandbox:meta.noSandbox,isolatedUserData:Boolean(custom)};
+};
 const close=async()=>{const exit=app.waitForEvent('close');await page.evaluate(()=>window.close());await exit;app=undefined;};
 const call=async(action,...args)=>{const r=await page.evaluate(async({action,args})=>{if(action==='importFile')args[1]=new Uint8Array(args[1]);return window.cvforge[action](...args);},{action,args});if(!r.ok)throw Error(r.error.code);return r.value;};
 const destination=async path=>app.evaluate(({dialog},path)=>{dialog.showSaveDialog=async()=>path?{canceled:false,filePath:path}:{canceled:true,filePath:''};},path);
 const restore=async(bytes,workspace)=>{const view=await call('importFile',randomUUID(),Array.from(bytes),'synthetic.cvproj');if(workspace)await call('importRestore',view.id,'emptyWorkspace',false);else await call('importConfirm',view.id,{cv:view.draft.cv,rawDates:view.draft.rawDates,rawNumbers:view.draft.rawNumbers,documentLocale:view.draft.documentLocale,acknowledgeIssues:true});};
-try{const meta=await start();assert.equal(meta.noSandbox,false);if(process.platform==='win32'){assert.equal(meta.userData,join(process.env.APPDATA,'CVPass'));assert(Number(meta.napi)>=10);const native=await app.evaluate(({app})=>{const fs=process.getBuiltinModule('fs'),path=process.getBuiltinModule('path'),folder=path.join(app.getAppPath()+'.unpacked','node_modules/better-sqlite3/prebuilds'),files=fs.readdirSync(folder),b=fs.readFileSync(path.join(folder,'win32-x64.node')),pe=b.readUInt32LE(0x3c);return {files,mz:b.toString('ascii',0,2),machine:b.readUInt16LE(pe+4)};});assert.deepEqual(native.files,['win32-x64.node']);assert.equal(native.mz,'MZ');assert.equal(native.machine,0x8664);const connection=await app.evaluate(async()=>new Promise(resolve=>{const socket=process.getBuiltinModule('net').connect({host:'1.1.1.1',port:443});socket.once('connect',()=>{socket.destroy();resolve('CONNECTED');});socket.once('error',()=>resolve('BLOCKED'));socket.setTimeout(2000,()=>{socket.destroy();resolve('TIMEOUT');});}));assert.notEqual(connection,'CONNECTED','CI firewall must block actual application networking');}
+try{
+const meta=await start();assert.equal(meta.noSandbox,false);
+if(process.platform==='win32'){
+  assert(Number(meta.napi)>=10);
+  const native=await app.evaluate(({app})=>{const fs=process.getBuiltinModule('fs'),path=process.getBuiltinModule('path'),folder=path.join(app.getAppPath()+'.unpacked','node_modules/better-sqlite3/prebuilds'),files=fs.readdirSync(folder),b=fs.readFileSync(path.join(folder,'win32-x64.node')),pe=b.readUInt32LE(0x3c);return {files,mz:b.toString('ascii',0,2),machine:b.readUInt16LE(pe+4)};});
+  assert.deepEqual(native.files,['win32-x64.node']);assert.equal(native.mz,'MZ');assert.equal(native.machine,0x8664);
+}
+if(windowsCi){
+  const connection=await app.evaluate(async()=>new Promise(resolve=>{const socket=process.getBuiltinModule('net').connect({host:'1.1.1.1',port:443});socket.once('connect',()=>{socket.destroy();resolve('CONNECTED');});socket.once('error',()=>resolve('BLOCKED'));socket.setTimeout(2000,()=>{socket.destroy();resolve('TIMEOUT');});}));
+  assert.notEqual(connection,'CONNECTED','CI firewall must block actual application networking');
+}
 const seed=await releaseDemo();await restore(cvprojCodec.encode(seed,'2026-10-27T12:00:00.000Z'),true);let list=await call('list'),id=list.cvs[1].id;
 await page.getByRole('button',{name:'Crear CV',exact:true}).click();let modal=page.getByRole('dialog');await modal.getByLabel(/^Nombre del CV/).fill('CV Windows sintético');await modal.getByLabel(/^Nombre para mostrar/).fill('Persona Demo');await modal.getByRole('button',{name:'Crear CV',exact:true}).click();await modal.waitFor({state:'hidden'});
 await page.getByRole('complementary').getByRole('button',{name:/CV demo · completo/}).click();const before=(await call('open',id)).cv;
@@ -19,4 +52,4 @@ await destination(null);assert((await call('projectExport',id,(await call('open'
 const interop=join(output,'interop');await mkdir(interop,{recursive:true});for(const [name,bytes]of [['project.cvproj',project],['workspace.cvproj',workspace],['simple.pdf',await readFile(join(work,'simple.pdf'))],['lateral.pdf',await readFile(join(work,'lateral.pdf'))]])await writeFile(join(interop,name),bytes);
 for(const [kind,bytes]of [['workspace',workspace],['cv',project],['pdf',await readFile(join(work,'lateral.pdf'))]]){const empty=join(work,'empty-'+kind);await start(empty);await restore(new Uint8Array(bytes),kind==='workspace');const l=await call('list');assert.equal(l.cvs.length,kind==='workspace'?7:1);await close();await start(empty);assert.equal((await call('list')).cvs.length,l.cvs.length);await close();}
 if(process.platform==='win32')for(const scale of [1,1.25,1.5]){await start(undefined,scale);for(const [width,height]of [[1366,768],[1920,1080]]){await app.evaluate(({BrowserWindow},{width,height})=>BrowserWindow.getAllWindows()[0].setSize(width,height),{width,height});await page.getByRole('complementary').getByRole('button',{name:/CV demo · completo/}).click();await page.getByRole('button',{name:'Editar datos personales',exact:true}).click();const dialog=page.getByRole('dialog');await dialog.waitFor();const layout=await page.evaluate(()=>{const d=document.querySelector('[role=dialog]').getBoundingClientRect();return {overflow:document.documentElement.scrollWidth>innerWidth+1,top:d.top,bottom:d.bottom,height:innerHeight};});assert(!layout.overflow&&layout.top>=0&&layout.bottom<=layout.height+1);await page.screenshot({path:join(output,`scale-${scale}-${width}x${height}.png`)});await dialog.getByRole('button',{name:'Cancelar',exact:true}).click();}await close();}
-assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);await writeFile(join(output,'smoke-proof.json'),JSON.stringify({platform:process.platform,version,realPackagedSqlite:true,metadata:meta,confirmCancel:true,reopened:true,profile:true,photoAssets:true,templates:outputs,previewExportIdentical:true,cvproj:true,workspace:true,ownPdf:true,emptyLibraryReopen:true,externalRequests:requests.length,osFirewallEgressBlocked:process.platform==='win32',guiScaleFactors:process.platform==='win32'?[1,1.25,1.5]:[],guiSizes:process.platform==='win32'?[[1366,768],[1920,1080]]:[],syntheticOnly:true},null,2));console.log('Packaged native GUI/SQLite/PDF/project/workspace smoke PASS');}finally{if(app)await app.close();}
+assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);await writeFile(join(output,'smoke-proof.json'),JSON.stringify({platform:process.platform,version,realPackagedSqlite:true,metadata:meta,confirmCancel:true,reopened:true,profile:true,photoAssets:true,templates:outputs,previewExportIdentical:true,cvproj:true,workspace:true,ownPdf:true,emptyLibraryReopen:true,externalRequests:requests.length,osFirewallEgressBlocked:windowsCi,guiScaleFactors:process.platform==='win32'?[1,1.25,1.5]:[],guiSizes:process.platform==='win32'?[[1366,768],[1920,1080]]:[],syntheticOnly:true},null,2));console.log('Packaged native GUI/SQLite/PDF/project/workspace smoke PASS');}finally{if(app)await app.close();}

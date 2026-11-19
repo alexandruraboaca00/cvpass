@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -7,14 +8,20 @@ import { stateFromProject } from '../src/application/library-state.js';
 import { completeProjectFixture } from './fixtures.js';
 
 test('SQLite worker round-trips a complete synthetic library across new instances', async t => {
-  const directory = await mkdtemp(join('/tmp','cvforge-f3-storage-'));
-  t.after(() => rm(directory,{recursive:true,force:true}));
+  const directory = await mkdtemp(join(tmpdir(),'cvforge-f3-storage-'));
+  const repositories: SqliteLibraryRepository[] = [];
+  t.after(async () => {
+    for (const repository of repositories) await repository.close();
+    await rm(directory,{recursive:true,force:true});
+  });
   const fixture = completeProjectFixture(), content = stateFromProject(fixture);
   const first = await SqliteLibraryRepository.open(directory);
+  repositories.push(first);
   assert.equal(await first.read(),null);
   assert.equal(await first.commit(null,content),0);
   await first.close();
-  const second = await SqliteLibraryRepository.open(directory); t.after(() => second.close());
+  const second = await SqliteLibraryRepository.open(directory);
+  repositories.push(second);
   assert.deepEqual((await second.read())?.content,content);
   const health = await second.health();
   assert.deepEqual(health.integrity,['ok']); assert.equal(health.foreignKeyViolations,0);

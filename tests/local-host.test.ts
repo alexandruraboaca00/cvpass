@@ -1,16 +1,17 @@
 import { test } from 'node:test';
+import { tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, stat, symlink, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { openLocalLibrary } from '../src/host/local-library.js';
 import { emptyPersonal } from '../src/domain/index.js';
-import { runtimeContext } from './library-helpers.js';
+import { createTestFileSymlink, runtimeContext } from './library-helpers.js';
 import { SqliteLibraryRepository } from '../src/adapters/sqlite/repository.js';
 import { DATABASE_NAME } from '../src/adapters/sqlite/engine.js';
 import { template } from './fixtures.js';
 
 test('trusted Electron userData capability chooses external storage and flushes draft controllers before close', async t => {
-  const userData = await mkdtemp('/tmp/cvforge-f3-host-'); t.after(() => rm(userData,{recursive:true,force:true}));
+  const userData = await mkdtemp(join(tmpdir(),'cvforge-f3-host-')); t.after(() => rm(userData,{recursive:true,force:true}));
   const requested: string[] = [], app = {getPath(name:'userData') { requested.push(name); return userData; }};
   const first = await openLocalLibrary(app,runtimeContext); await first.library.initialize();
   const profile = await first.library.createProfile(emptyPersonal('Nombre sintético'));
@@ -25,14 +26,17 @@ test('trusted Electron userData capability chooses external storage and flushes 
 });
 test('storage rejects repository paths and symbolic-link database files without reading their target', async t => {
   await assert.rejects(SqliteLibraryRepository.open(process.cwd()),/STORAGE_INSIDE_REPOSITORY/);
-  const outside = await mkdtemp('/tmp/cvforge-f3-symlink-'); t.after(() => rm(outside,{recursive:true,force:true}));
+  const outside = await mkdtemp(join(tmpdir(),'cvforge-f3-symlink-')); t.after(() => rm(outside,{recursive:true,force:true}));
   const target = join(outside,'synthetic-target.txt');
   const {writeFile} = await import('node:fs/promises'); await writeFile(target,'PRIVATE_SYNTHETIC_SENTINEL');
   const directory = join(outside,'storage'); const {mkdir} = await import('node:fs/promises'); await mkdir(directory);
-  await symlink(target,join(directory,DATABASE_NAME));
-  await assert.rejects(SqliteLibraryRepository.open(directory),/STORAGE_UNSAFE_PATH/);
-  assert.equal(await readFile(target,'utf8'),'PRIVATE_SYNTHETIC_SENTINEL');
-  const link = join(outside,'project-link'); await symlink(process.cwd(),link);
+  await t.test('file symlink is rejected without reading its target', async t => {
+    if (!await createTestFileSymlink(t,target,join(directory,DATABASE_NAME))) return;
+    await assert.rejects(SqliteLibraryRepository.open(directory),/STORAGE_UNSAFE_PATH/);
+    assert.equal(await readFile(target,'utf8'),'PRIVATE_SYNTHETIC_SENTINEL');
+  });
+  const link = join(outside,'project-link');
+  await symlink(process.cwd(),link,process.platform === 'win32' ? 'junction' : 'dir');
   await assert.rejects(SqliteLibraryRepository.open(join(link,'do-not-create-library')),/STORAGE_INSIDE_REPOSITORY/);
 });
 test('application and domain have no SQLite/filesystem/Electron/network adapter dependencies', async () => {

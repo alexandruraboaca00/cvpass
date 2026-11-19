@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -78,7 +80,7 @@ test('F6 actual import worker can be cancelled while analyzing without creating 
   service.cancel(id);await assert.rejects(work,/IMPORT_CANCELLED/);assert.equal(service.isOpen(),false);assert.deepEqual(await f.library.snapshot(),before);
 });
 test('F6 actual SQLite rollback after entities leaves no partial CV, source, image or revision',async t=>{
-  const directory=await mkdtemp('/tmp/cvforge-f6-rollback-');let fail=false;
+  const directory=await mkdtemp(join(tmpdir(),'cvforge-f6-rollback-'));let fail=false;
   const engine=await SqliteEngine.open(directory,{transactionProbe(stage){if(fail&&stage==='afterEntities')throw new Error('SYNTHETIC_TRANSACTION_FAILURE');}});
   t.after(async()=>{engine.close();await rm(directory,{recursive:true,force:true});});
   const repository={read:async()=>engine.read(),commit:async(...args:Parameters<typeof engine.commit>)=>engine.commit(...args),backup:()=>engine.backup(),health:async()=>engine.health(),close:async()=>{}};
