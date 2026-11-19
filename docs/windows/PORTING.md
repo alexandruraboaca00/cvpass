@@ -62,6 +62,12 @@ A real initial Windows CI failure found Git CRLF conversion of hashed OFL.txt.
 .gitattributes now preserves exact font/resource bytes; the hash checks were not
 relaxed. All template/font/resource versions and formats stay unchanged.
 
+The Windows file matcher uses the shared runtime allowlist plus platform-specific
+native exclusions. An exclusion-only Windows matcher caused electron-builder to
+include checkout files such as local build caches and logs. The Windows
+afterPack hook now checks the ASAR allowlist, required runtime files, font byte
+hashes and the two x64 PE add-ons (SQLite and Canvas) before producing targets.
+
 ## CI / unsigned candidate
 
 Windows builds execute on windows-latest, npm ci, Node 26.12.1/npm 12.2.1,

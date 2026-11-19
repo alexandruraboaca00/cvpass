@@ -4,9 +4,10 @@ Use a standard non-administrator account on real Windows 10 and Windows 11.
 Record edition/build, CPU/RAM, display resolution and scale, artifact SHA-256,
 branch/run/commit. CI's Windows Server runner is not a substitute for these clients.
 
-1. Download the candidate Actions artifact ZIP. Extract it and use PowerShell
-   `Get-FileHash .\CVPass-0.2.0-win-x64-Setup.exe -Algorithm SHA256`; compare
-   `SHA256SUMS`. No public 0.2.0 Release exists yet.
+1. Use the installer recorded for that session. For a local build, use
+   `out/windows/CVPass-0.2.0-win-x64-Setup.exe`; for CI, extract the candidate
+   archive from its approved run. Check SHA-256 against the matching
+   `SHA256SUMS` with `Get-FileHash .\CVPass-0.2.0-win-x64-Setup.exe -Algorithm SHA256`.
 2. Record signature/SmartScreen/Unknown Publisher behavior. The candidate is
    unsigned. Do not disable protections or use bypass scripts. If policy blocks
    execution, report that blocker rather than claiming installation passed.
@@ -35,3 +36,35 @@ Record W-01…W-20 PASS/FAIL with evidence and errors. No real CV/DB/photo in pu
 issues/artifacts. Only sanitized reports/synthetic screenshots. Mark missing
 client tests **not validated**, not PASS; do not announce official Windows support
 until the user approves completed manual results. No tag/release/merge here.
+
+## Native automation on a Windows client
+
+Use Node 26.12.1 and npm 12.2.1 to match CI. In PowerShell, `npm.cmd` works when
+the shell's execution policy blocks `npm.ps1`. Run these from the Windows branch.
+
+```powershell
+npm.cmd ci
+npm.cmd run setup:electron
+npm.cmd run typecheck
+npm.cmd run build
+npm.cmd test
+npm.cmd run test:portable
+npm.cmd run validate:native
+npm.cmd run package:windows
+npm.cmd run test:windows:smoke
+npm.cmd run test:f9:ui
+```
+
+The local smoke starts the unpacked Windows build with Chromium's sandbox and
+fresh temporary user-data directories. Set `CVPASS_EXECUTABLE` to test the
+installed executable with the same isolation. The client test records renderer
+HTTP requests. OS-level egress blocking and the default roaming library remain
+part of the Windows CI run. Disconnect manually for the client offline test.
+Playwright selects paths programmatically. Record native file pickers, physical
+display scale, shortcuts and taskbar behavior during the manual session.
+
+If an existing checkout switched from `main` and gets
+`RENDER_RESOURCE_INTEGRITY`, compare `git ls-files --eol resources/fonts/OFL.txt`
+and the hash in `resources/fonts/manifest.json`. If the only difference is
+CRLF, recover the exact Windows-branch Git blob after protecting local edits.
+A fresh Windows-branch checkout applies the byte-preserving attribute.

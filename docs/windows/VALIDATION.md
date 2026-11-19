@@ -3,6 +3,9 @@
 This report distinguishes real CI evidence from unperformed manual acceptance.
 Windows 10/11 x64 is not officially supported yet. No 0.2.0 tag/Release/merge.
 
+The separate [Windows 11 client report](WINDOWS_11_CLIENT.md) records the local
+build, automated client results and manual acceptance against that installer.
+
 ## Linux regression
 
 Local Linux 0.2.0 AppImage built: 162162672 bytes; SHA-256
@@ -137,8 +140,7 @@ That earlier hash is not the final development AppImage. Published 0.1.0 is unch
 or private binaries tracked. The two approved historical PDF digest strings stay
 historical fingerprints only, never original PDF content.
 
-Candidatas are delivered as the green run's **Actions artifacts**, not a public
-Release. Source, checksums, proofs and screenshots are pinned to that run. Manual
-validation must use those artifacts, never an older failed-run download. The
-local attempt to retrieve the full Windows ZIP was diagnostic; it is not evidence
-of a different Windows build or a reason to reuse an intermediate checksum.
+The historical CI candidates and their checksums, proofs and screenshots are
+pinned to the green run's Actions artifacts. The Windows 11 client session uses
+the locally built installer with the packaging correction. Its checksum and
+results are recorded in [WINDOWS_11_CLIENT.md](WINDOWS_11_CLIENT.md).
