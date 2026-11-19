@@ -2,8 +2,10 @@
 
 Usuario autoriza `windows-support-v0.2.0`, CI nativo windows-latest, NSIS/portable
 solo como Actions artifacts y regresión Linux. No merge, tag ni Release 0.2.0.
-Main/v0.1.0 y sus assets públicos intactos. Windows no se declara soportado hasta
-prueba manual real Windows 10/11. Mantener SQLite FULL/WAL, ACK durable, formatos,
+Main/v0.1.0 y sus assets públicos intactos. El soporte Windows de 0.2.0 se limita
+a Windows 11 x64 y requiere cerrar sus controles pendientes y la regresión Linux.
+Windows 10 queda sin probar, sin garantía de compatibilidad y fuera de los
+criterios de publicación. Mantener SQLite FULL/WAL, ACK durable, formatos,
 privacidad/offline y rutas Linux históricas. CVForge remoto permanece privado e
 intacto. Preservar historial de aceptación. Ver docs/windows/PORTING.md.
 

@@ -150,8 +150,9 @@ The matrix carries forward verified evidence for the unchanged Windows artifact.
 | W-19 | Linux and Windows interoperability | PENDING | Historical CI passed. Current revision requires a new green run |
 | W-20 | GUI/scaling and native controls | PENDING | Simulated scaling and native Save As cancellation passed. Physical scaling and native file selection/save confirmation remain |
 
-Windows 10 remains **NO VALIDADO** and is **N/A** to the proposed Windows
-11 x64-only support scope. Native FUSE is **N/A** on a runner without device
+Windows support for 0.2.0 is scoped to **Windows 11 x64**. Windows 10 remains
+**NO VALIDADO**, without a compatibility guarantee, and is **N/A** as a release
+gate. Native FUSE is **N/A** on a runner without device
 access. AppImage build, checksum and extract-and-run remain required.
 
 Follow [the remaining client checks](TESTING.md#controles-restantes-en-windows-11).

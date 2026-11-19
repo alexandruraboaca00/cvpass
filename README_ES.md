@@ -27,7 +27,7 @@ Solo se utilizan datos demo sintéticos. Consulta [capturas y procedencia](docs/
 
 [Perfil maestro](docs/screenshots/profile.png) · [Editor](docs/screenshots/editor.png) · [Simple](docs/screenshots/simple.png) · [Lateral](docs/screenshots/lateral.png) · [Preview PDF](docs/screenshots/preview.png)
 
-El alcance propuesto para **0.2.0** es Windows 11 x64, sujeto a aceptación. Windows 10 sigue sin validar. Consulta el [port Windows](docs/windows/PORTING.md).
+El soporte Windows de **0.2.0** se limita a Windows 11 x64, pendiente de aceptación final. Windows 10 queda sin probar y sin garantía de compatibilidad. Consulta el [port Windows](docs/windows/PORTING.md).
 
 ## Instalación
 

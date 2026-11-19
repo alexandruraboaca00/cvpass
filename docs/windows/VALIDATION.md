@@ -1,7 +1,9 @@
 # Windows 0.2.0 candidate validation
 
 This report distinguishes real CI evidence from unperformed manual acceptance.
-Windows 10/11 x64 is not officially supported yet. No 0.2.0 tag/Release/merge.
+Windows 11 x64 is the Windows support scope for 0.2.0, pending final
+acceptance. Windows 10 is untested and carries no compatibility guarantee.
+No 0.2.0 tag/Release/merge.
 
 The separate [Windows 11 client report](WINDOWS_11_CLIENT.md) records the local
 build, automated client results and manual acceptance against that installer.
@@ -131,9 +133,9 @@ attempts are retained in CI history. No networking check or product protection
 was removed to obtain the green run. SmartScreen/native interactive file pickers,
 physical taskbar/monitor appearance and real-client offline testing remain manual.
 
-No main merge, 0.2.0 tag/Release, 0.1.0 mutation or F10. The current proposal
-limits Windows support to Windows 11 x64, subject to the client acceptance
-and current Linux CI results. Windows 10 remains NO VALIDADO.
+No main merge, 0.2.0 tag/Release, 0.1.0 mutation or F10. Windows 11 x64
+support is subject to client acceptance and current Linux CI results.
+Windows 10 remains NO VALIDADO and is outside the release criteria.
 
 
 ## Regression evidence / delivery

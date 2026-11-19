@@ -1,8 +1,10 @@
 # Windows 0.2.0 port (not F10)
 
 Development branch `windows-support-v0.2.0`, based on published main `b99efc5`.
-Linux 0.1.0/tag/assets stay intact. 0.2.0 is not released. Windows 10/11 x64 is
-**not officially supported until final real-client manual validation**.
+Linux 0.1.0/tag/assets stay intact. For 0.2.0, Windows support is limited to
+**Windows 11 x64**, subject to completion of client acceptance and Linux
+regression. Windows 10 is untested, carries no compatibility guarantee, and
+has no release gate or dedicated test plan.
 
 ## Packaging and identity
 

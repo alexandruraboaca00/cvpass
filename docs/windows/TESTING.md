@@ -1,7 +1,8 @@
 # Windows x64 client acceptance
 
-Validate each Windows version included in the proposed support scope on a real
-client. Windows 10 remains NO VALIDADO for the proposed Windows 11-only scope.
+Validate Windows 11 x64 on a real client. Windows 10 is NO VALIDADO with no
+compatibility guarantee. Windows 10-specific manual and automated tests are
+outside the 0.2.0 release criteria.
 Record edition/build, CPU/RAM, display resolution and scale, artifact SHA-256,
 branch/run/commit. CI's Windows Server runner is not a substitute for these clients.
 

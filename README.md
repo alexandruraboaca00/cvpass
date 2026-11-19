@@ -27,7 +27,7 @@ Only synthetic demo data is used. See [screenshots and their provenance](docs/sc
 
 [Master profile](docs/screenshots/profile.png) · [Editor](docs/screenshots/editor.png) · [Simple](docs/screenshots/simple.png) · [Lateral](docs/screenshots/lateral.png) · [PDF preview](docs/screenshots/preview.png)
 
-The proposed Windows support scope for **0.2.0** is Windows 11 x64, subject to acceptance. Windows 10 remains unvalidated. See [Windows porting](docs/windows/PORTING.md).
+Windows support for **0.2.0** is limited to Windows 11 x64, pending final acceptance. Windows 10 is untested and carries no compatibility guarantee. See [Windows porting](docs/windows/PORTING.md).
 
 ## Installation
 
