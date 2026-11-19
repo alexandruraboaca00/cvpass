@@ -8,6 +8,12 @@ build, automated client results and manual acceptance against that installer.
 
 ## Linux regression
 
+**Current revision: PENDING.** The candidate workflow runs TypeScript,
+the full source suite and build, F7/F8 PDF rendering and inspection, packaged
+F9 GUI, AppImage build and checksum, extract-and-run, and interoperability.
+It also attempts native FUSE launch when the runner exposes an accessible
+device. The receipt below is historical.
+
 Local Linux 0.2.0 AppImage built: 162162672 bytes; SHA-256
 `a910874057526fbe9d87de80ef13177f4b97faf1d7067b06272f50ca0a4087dc`.
 F1–F9 offline regression: **228 tests PASS** (3 F1 + 192 domain/application/
@@ -69,7 +75,7 @@ Wine/cross compilation and not manual Windows 10/11 client certification.
 
 ## Manual acceptance still required
 
-Follow [TESTING.md](TESTING.md) on real Windows 10 and Windows 11 with a standard
+Follow [TESTING.md](TESTING.md) on the real Windows client in scope with a standard
 non-admin user. Installer/SmartScreen/native dialogs, independent PDF reader,
 actual monitor scaling/taskbar/shortcuts, airplane mode, uninstall/reinstall and
 portable need a recorded user decision before official support. No WCAG/PDF-UA,
@@ -125,8 +131,9 @@ attempts are retained in CI history. No networking check or product protection
 was removed to obtain the green run. SmartScreen/native interactive file pickers,
 physical taskbar/monitor appearance and real-client offline testing remain manual.
 
-No main merge, 0.2.0 tag/Release, 0.1.0 mutation or F10. Official Windows support
-still awaits the user's completed manual Windows 10 and 11 acceptance.
+No main merge, 0.2.0 tag/Release, 0.1.0 mutation or F10. The current proposal
+limits Windows support to Windows 11 x64, subject to the client acceptance
+and current Linux CI results. Windows 10 remains NO VALIDADO.
 
 
 ## Regression evidence / delivery

@@ -125,36 +125,37 @@ Synthetic evidence is local under `out/windows-local/smoke-installed/` and
 
 ## W-01–W-20 on this Windows 11 client
 
-See [VALIDATION.md](VALIDATION.md) for prior CI evidence. The manual column
-requires direct observation on this client.
+The matrix carries forward verified evidence for the unchanged Windows artifact.
 
-| ID | Criterion | AUTO on Windows 11 | MANUAL on Windows 11 |
+| ID | Criterion | Status | Evidence or remaining control |
 |---|---|---|---|
-| W-01 | Start | PASS, installed application with isolated data | PASS, application opened and library visible |
-| W-02 | SQLite | PASS, direct probe and packaged worker | NO VALIDADO |
-| W-03 | Create CV | PASS, synthetic GUI | NO VALIDADO |
-| W-04 | Confirm/Cancel | PASS, exact saved state | NO VALIDADO |
-| W-05 | Close/reopen | PASS, new process | NO VALIDADO |
-| W-06 | Master Profile | PASS, all areas, selective copy, independent edits and reopen | NO VALIDADO |
-| W-07 | Simple | PASS, preview/export and multipage | NO VALIDADO |
-| W-08 | Lateral | PASS, preview/export and multipage | NO VALIDADO |
-| W-09 | PDF export | PASS, byte equality, glyphs, links | NO VALIDADO |
-| W-10 | Own PDF | PASS, import and reopen | NO VALIDADO |
-| W-11 | Project | PASS, export/import and reopen | NO VALIDADO |
-| W-12 | Library backup | PASS, empty workspace restore and reopen | NO VALIDADO |
-| W-13 | Photo/assets | PASS, synthetic packaged photo and backup | NO VALIDADO |
-| W-14 | Languages | PASS, UI and document languages, sensitive decisions and persistence | NO VALIDADO |
-| W-15 | Installer | PASS, structure, integrity, signature and icon checks | PASS, wizard, per-user install and Start menu icon. Strict non-elevation unchecked |
-| W-16 | Uninstaller | NO VALIDADO | NO VALIDADO |
-| W-17 | Portable | PASS, build, checksum and signature checks | NO VALIDADO |
-| W-18 | Offline | PASS, renderer offline emulation and zero HTTP in installed smoke. OS disconnection NO VALIDADO | NO VALIDADO |
-| W-19 | Linux ↔ Windows | Prior CI PASS. Updated source NO VALIDADO | NO VALIDADO |
-| W-20 | GUI/scaling | PASS, software factors and bounds | NO VALIDADO |
+| W-01 | Start | PASS | Installed smoke and user-observed launch |
+| W-02 | SQLite | PASS | Electron probe and installed worker |
+| W-03 | Create CV | PASS | Installed synthetic GUI |
+| W-04 | Confirm/Cancel | PASS | Exact state after GUI edits |
+| W-05 | Close/reopen | PASS | New process read persisted data |
+| W-06 | Master Profile | PASS | Packaged GUI all areas, selective copy and independence |
+| W-07 | Simple | PASS | Preview/export parity and multipage output |
+| W-08 | Lateral | PASS | Preview/export parity and multipage output |
+| W-09 | PDF export | PASS | Hashes, independent rendering, glyphs, image, links and list tags |
+| W-10 | Own PDF import | PASS | Installed smoke import and reopen |
+| W-11 | Project | PASS | Export/import and reopen, including automated Unicode paths |
+| W-12 | Library backup | PASS | Restore into empty workspace and reopen |
+| W-13 | Photo/assets | PASS | Packaged photo and backup checks |
+| W-14 | Languages | PASS | UI and document locales and persisted decisions |
+| W-15 | Installer | PASS | User observed wizard, per-user install, Start menu icon and launch. Strict non-elevation remains unchecked and is non-blocking for this phase |
+| W-16 | Uninstall/reinstall | PENDING | Library retention and reinstall on an isolated standard account |
+| W-17 | Portable | PENDING | Build, checksum and signature passed. Launch and roaming data behavior for the current artifact still need evidence |
+| W-18 | Offline | PENDING | Renderer offline emulation passed. Physical disconnection remains |
+| W-19 | Linux and Windows interoperability | PENDING | Historical CI passed. Current revision requires a new green run |
+| W-20 | GUI/scaling and native controls | PENDING | Simulated scaling and native Save As cancellation passed. Physical scaling and native file selection/save confirmation remain |
 
-Windows 10 x64 client acceptance is pending. The Windows workflow now includes
-Linux type checking, the full source suite and packaged F9 GUI before
-interoperability. The current revision has no Linux CI result. Windows 11
-offline at OS level, physical scaling, native file selection and uninstall
-retention remain open.
+Windows 10 remains **NO VALIDADO** and is **N/A** to the proposed Windows
+11 x64-only support scope. Native FUSE is **N/A** on a runner without device
+access. AppImage build, checksum and extract-and-run remain required.
+
+Follow [the remaining client checks](TESTING.md#controles-restantes-en-windows-11).
+Linux and current interoperability require a real green Actions run on the
+current revision.
 
 **WINDOWS 0.2.0 NOT READY**

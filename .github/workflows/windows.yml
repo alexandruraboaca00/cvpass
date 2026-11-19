@@ -13,7 +13,7 @@ concurrency:
 jobs:
   linux-export:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
@@ -27,12 +27,36 @@ jobs:
         run: |
           npm run typecheck
           npm test
+      - name: Linux PDF rendering and inspection
+        run: |
+          xvfb-run -a npm run validate:f7:pdf
+          xvfb-run -a npm run validate:f8:pdf
+        env:
+          CVFORGE_F7_OUTPUT: ${{ runner.temp }}/cvpass-pdf-simple
+          CVFORGE_F8_OUTPUT: ${{ runner.temp }}/cvpass-pdf-templates
       - name: Linux packaged GUI regression
         run: |
           npm run package:linux
           sudo chown root:root out/f9/linux-unpacked/chrome-sandbox
           sudo chmod 4755 out/f9/linux-unpacked/chrome-sandbox
           xvfb-run -a npm run test:f9:ui
+      - name: Build Linux AppImage and verify checksum
+        run: |
+          npm run package:appimage
+          (cd out/f9 && sha256sum --check SHA256SUMS)
+      - name: Launch AppImage and reopen synthetic CV
+        run: xvfb-run -a node scripts/f9-launch-check.mjs
+        env:
+          CVFORGE_F9_LAUNCH_OUTPUT: ${{ runner.temp }}/cvpass-appimage-extract
+      - name: Check native AppImage FUSE launch when available
+        run: |
+          if [[ -c /dev/fuse && -r /dev/fuse && -w /dev/fuse ]]; then
+            xvfb-run -a node scripts/f9-launch-check.mjs --host-fuse
+          else
+            echo '::notice::Native FUSE launch not applicable on this runner; extract-and-run is tested separately.'
+          fi
+        env:
+          CVFORGE_F9_LAUNCH_OUTPUT: ${{ runner.temp }}/cvpass-appimage-fuse
       - name: Synthetic Linux Chromium PDF and complete projects
         run: xvfb-run -a node_modules/.bin/electron --no-sandbox dist/tests/platform-interop-electron.js
         env:

@@ -1,6 +1,7 @@
-# Manual Windows 10/11 x64 acceptance (required before official support)
+# Windows x64 client acceptance
 
-Use a standard non-administrator account on real Windows 10 and Windows 11.
+Validate each Windows version included in the proposed support scope on a real
+client. Windows 10 remains NO VALIDADO for the proposed Windows 11-only scope.
 Record edition/build, CPU/RAM, display resolution and scale, artifact SHA-256,
 branch/run/commit. CI's Windows Server runner is not a substitute for these clients.
 
@@ -75,3 +76,46 @@ If an existing checkout switched from `main` and gets
 and the hash in `resources/fonts/manifest.json`. If the only difference is
 CRLF, recover the exact Windows-branch Git blob after protecting local edits.
 A fresh Windows-branch checkout applies the byte-preserving attribute.
+
+## Controles restantes en Windows 11
+
+Usa una biblioteca sintética aislada. Conserva el resultado de cada control
+junto con la versión de Windows y el SHA-256 del instalador.
+
+1. **Diálogos nativos.** Abre y cancela el selector de importación. Importa un
+   `.cvproj` sintético y elige un PNG sintético para el CV. Guarda un PDF y
+   un proyecto con nombres como `CV de prueba ñ ș.pdf` y
+   `CV de prueba ñ ș.cvproj`. Comprueba en el Explorador la extensión única,
+   abre el PDF y reimporta el proyecto.
+2. **Offline físico.** Desconecta la red desde Windows. Arranca CVPass, confirma
+   una edición sintética, exporta un PDF e importa un proyecto. Cierra y reabre,
+   comprueba los datos y restaura la conexión.
+3. **Escalado real.** En Configuración de pantalla, comprueba 100 %, 125 % y
+   150 % cuando estén disponibles. Abre un formulario y la vista previa en cada
+   escala. Registra resolución, escala y si se ven los botones y se puede
+   desplazar el contenido. Registra como no comprobadas las opciones ausentes
+   y restaura la configuración original.
+
+### Instalación y desinstalación aisladas
+
+1. Usa una VM Windows 11 o inicia sesión en una cuenta local estándar
+   dedicada, distinta de la habitual. En esa sesión verifica que
+   `%LOCALAPPDATA%\Programs\CVPass` y `%APPDATA%\CVPass` no existen y que
+   no hay una instalación para todos los usuarios. Copia solo el NSIS
+   verificado y el Portable de la misma candidata a una carpeta de la cuenta
+   de prueba.
+2. Instala para el usuario actual. Antes de continuar, comprueba que el
+   ejecutable, acceso directo y desinstalador apuntan al perfil de prueba.
+   Abre desde Inicio, crea y confirma un CV sintético. Cierra CVPass y registra
+   el SHA-256 de `%APPDATA%\CVPass\library\library.sqlite3` con
+   `Get-FileHash`.
+3. Ejecuta el desinstalador de esa cuenta. Verifica que se retiraron los
+   ejecutables y accesos, y que la base conserva su hash. Reinstala y comprueba
+   que el CV sintético sigue presente y se puede editar.
+4. Cierra el instalado y abre Portable desde la carpeta de prueba. Comprueba
+   que muestra la misma biblioteca sintética y que la base sigue en
+   `%APPDATA%\CVPass\library` sin crear una junto al Portable.
+
+Detén la prueba si un destino apunta al perfil habitual o se solicita iniciar
+la instalación con credenciales de otra cuenta. Mantén las protecciones de
+Windows activas y registra cualquier aviso o bloqueo.

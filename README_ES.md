@@ -27,7 +27,7 @@ Solo se utilizan datos demo sintéticos. Consulta [capturas y procedencia](docs/
 
 [Perfil maestro](docs/screenshots/profile.png) · [Editor](docs/screenshots/editor.png) · [Simple](docs/screenshots/simple.png) · [Lateral](docs/screenshots/lateral.png) · [Preview PDF](docs/screenshots/preview.png)
 
-El soporte Windows 10/11 x64 para **0.2.0 está en desarrollo**; todavía no está soportado oficialmente ni publicado. Candidatas NSIS/portable y aceptación manual: [port Windows](docs/windows/PORTING.md).
+El alcance propuesto para **0.2.0** es Windows 11 x64, sujeto a aceptación. Windows 10 sigue sin validar. Consulta el [port Windows](docs/windows/PORTING.md).
 
 ## Instalación
 
