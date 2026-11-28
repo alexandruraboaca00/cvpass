@@ -10,8 +10,10 @@ build, automated client results and manual acceptance against that installer.
 
 ## Linux regression
 
-**Current candidate: PASS on Linux and for CI interoperability.** Manual
-Windows 11 client controls are tracked in the client report.
+**Current candidate: PASS on Linux and for CI interoperability.** The
+[Windows 11 x64 client matrix](WINDOWS_11_CLIENT.md)
+also passed, including the physical offline check. The candidate is ready
+for release preparation.
 
 The candidate workflow runs TypeScript,
 the full source suite and build, F7/F8 PDF rendering and inspection, packaged
@@ -126,7 +128,7 @@ Wine/cross compilation and not manual Windows 10/11 client certification.
   templates, all 48 paragraphs, long URL/margins/glyphs/links, empty-library PDF/
   project/workspace restore and reopen PASS. This is not Windows evidence.
 
-## Manual acceptance still required
+## Historical client acceptance requirements
 
 Follow [TESTING.md](TESTING.md) on the real Windows client in scope with a standard
 non-admin user. Installer/SmartScreen/native dialogs, independent PDF reader,
@@ -134,7 +136,7 @@ actual monitor scaling/taskbar/shortcuts, airplane mode, uninstall/reinstall and
 portable need a recorded user decision before official support. No WCAG/PDF-UA,
 universal Windows hardware compatibility or production code signing is claimed.
 
-## Current conclusion
+## Historical conclusion before client validation
 
 **WINDOWS PORT READY FOR MANUAL VALIDATION**.
 

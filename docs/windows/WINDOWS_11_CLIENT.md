@@ -81,8 +81,8 @@ with bytes matching the source ICO.
 
 The user reviewed the screenshots and confirmed the NSIS wizard opened, the
 per-user installation completed in `%LOCALAPPDATA%\Programs\CVPass`, the Start
-menu icon was correct, and CVPass opened with the library visible. Strictly
-non-elevated installation remains unchecked and is non-blocking for this phase.
+menu icon was correct, and CVPass opened with the library visible. The later
+standard-account check is recorded below.
 
 - **AUTO PASS, installed smoke.** The installed executable, ASAR and SQLite
   addon matched the unpacked candidate by SHA-256. The installed executable
@@ -103,16 +103,16 @@ non-elevated installation remains unchecked and is non-blocking for this phase.
   paths with spaces, Spanish and Romanian characters. The files had a single
   extension, and PDF bytes matched the preview SHA-256. This test supplied
   file paths programmatically. The English interface also loaded while the CV
-  retained Spanish. Physical disconnection remains unchecked.
+  retained Spanish. The physical disconnection check is recorded below.
 - **Visual review.** Synthetic captures showed the library, editor, language
   selector, master profile and both previews. The installed smoke repeated
   sizing checks at 1366×768 and 1920×1080 with 100%, 125% and 150% software
-  scaling. Physical Windows display scaling remains unchecked.
+  scaling. The physical Windows scaling checks are recorded below.
 - **Native dialogs, partial.** Windows UI Automation cancelled a real Save As
   dialog. The automation could not reliably control native file selection and
   save confirmation. The isolated test instance was stopped after the dialog
   persisted. Native selection of project and photo files and native confirmation
-  of names and extensions remain unchecked.
+  of names and extensions were pending at that stage.
 - **Uninstall target identified.** The current user's registration points to
   `%LOCALAPPDATA%\Programs\CVPass\Uninstall CVPass.exe`, and the default
   `%APPDATA%\CVPass\library\library.sqlite3` exists. NSIS shares its install
@@ -147,6 +147,13 @@ validated candidate. The installer SHA-256 is unchanged.
   synthetic CV, which remained editable. The Portable executable then
   opened the edited CV through the same roaming database. The trial used only
   the isolated installation. The test account was disabled afterward.
+- **Physical offline PASS.** Wi-Fi was disconnected before launching the
+  installed application. Windows reported no Internet connectivity and no
+  active physical network adapters at both the start and the end. CVPass
+  imported a synthetic project, persisted an edit, exported a PDF matching
+  the preview SHA-256, and reopened the edited CV. Renderer network emulation
+  was disabled and the run used an isolated profile. The local receipt is
+  `out/windows-local/physical-offline-check.json`.
 
 ## W-01–W-20 on this Windows 11 client
 
@@ -171,7 +178,7 @@ The matrix carries forward verified evidence for the unchanged Windows artifact.
 | W-15 | Installer | PASS | User observed wizard, Start menu icon and launch. Isolated standard-account installation also passed |
 | W-16 | Uninstall/reinstall | PASS | Isolated account verified removal, database hash retention, reopen and edit |
 | W-17 | Portable | PASS | An isolated standard account reopened the edited CV from the roaming database |
-| W-18 | Offline | PENDING | Renderer offline emulation passed. Physical disconnection remains |
+| W-18 | Offline | PASS | Physical disconnection during import, confirm, PDF export and reopen |
 | W-19 | Linux and Windows interoperability | PASS (CI) | Export and import in both directions on [run 44629022556](https://github.com/alexandruraboaca00/cvpass/actions/runs/44629022556) |
 | W-20 | GUI/scaling and native controls | PASS | Native Open and Save As; real 100%, 125% and 150% at 1920×1080 |
 
@@ -180,8 +187,8 @@ Windows support for 0.2.0 is scoped to **Windows 11 x64**. Windows 10 remains
 gate. Native FUSE is **N/A** on a runner without device
 access. AppImage build, checksum and extract-and-run remain required.
 
-Follow [the remaining client checks](TESTING.md#controles-restantes-en-windows-11).
-The current candidate passed Linux and two-way interoperability in
+All 20 acceptance criteria now have passing evidence for the Windows 11 x64
+scope. The current candidate passed Linux and two-way interoperability in
 [GitHub Actions](VALIDATION.md#linux-regression).
 
-**WINDOWS 0.2.0 NOT READY**
+**WINDOWS 0.2.0 READY FOR RELEASE PREPARATION**
