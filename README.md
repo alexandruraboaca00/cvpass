@@ -29,6 +29,8 @@ Only synthetic demo data is used. See [screenshots and their provenance](docs/sc
 
 Windows 11 x64 has passed acceptance for the **0.2.0 candidate**. Windows 10 is untested and carries no compatibility guarantee. See the [candidate notes](docs/release/v0.2.0.md) and [Windows porting](docs/windows/PORTING.md).
 
+For the Linux and Windows candidate filenames, verified hashes and release status, see [CVPass 0.2.0 release preparation](docs/release/PREPARATION_0.2.0.md).
+
 ## Installation
 
 The primary distribution is AppImage for **Linux x86_64**, on compatible desktop Linux systems. Universal distribution compatibility is not promised. Download the AppImage and checksums from the [CVPass 0.1.0 release](https://github.com/alexandruraboaca00/cvpass/releases/tag/v0.1.0).

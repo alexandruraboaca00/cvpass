@@ -15,6 +15,11 @@ build, automated client results and manual acceptance against that installer.
 also passed, including the physical offline check. The candidate is ready
 for release preparation.
 
+The [release preparation run 46189150074](https://github.com/alexandruraboaca00/cvpass/actions/runs/46189150074)
+passed all three jobs on `35215c59e996ce7465a3f7673c809f4430ec66d5`. Its
+downloaded AppImage matched the earlier validated binary. The staged files
+and checksums are listed in [0.2.0 release preparation](../release/PREPARATION_0.2.0.md).
+
 The candidate workflow runs TypeScript,
 the full source suite and build, F7/F8 PDF rendering and inspection, packaged
 F9 GUI, AppImage build and checksum, extract-and-run, and interoperability.

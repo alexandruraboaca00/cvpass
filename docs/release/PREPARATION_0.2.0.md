@@ -1,9 +1,14 @@
 # Preparación de CVPass 0.2.0
 
-La candidata superó la aceptación de Windows 11 x64 y la regresión de Linux
-x86_64. El [informe de Windows](../windows/WINDOWS_11_CLIENT.md) y el
-[run de CI 44629022556](https://github.com/alexandruraboaca00/cvpass/actions/runs/44629022556)
-recogen los resultados. Windows 10 queda fuera del alcance.
+**Archivos preparados en local.** La candidata superó la aceptación de
+Windows 11 x64 y la regresión de Linux x86_64. Windows 10 queda fuera del
+alcance. [Informe de Windows](../windows/WINDOWS_11_CLIENT.md) ·
+[Regresión e interoperabilidad](../windows/VALIDATION.md)
+
+Los tres jobs del [run de preparación 46189150074](https://github.com/alexandruraboaca00/cvpass/actions/runs/46189150074)
+pasaron sobre `35215c59e996ce7465a3f7673c809f4430ec66d5`: Linux, Windows
+e importación de retorno en Linux. El AppImage descargado coincide con el
+que pasó la regresión anterior.
 
 ## Archivos seleccionados
 
@@ -11,26 +16,23 @@ recogen los resultados. Windows 10 queda fuera del alcance.
 |---|---:|---|---|
 | `CVPass-0.2.0-win-x64-Setup.exe` | 138479822 | `c52562ed480576f1bee7f8a3b0323170b5026f02aa49bedb88375a223543b476` | NSIS validado en el equipo Windows 11 |
 | `CVPass-0.2.0-win-x64-Portable.exe` | 138163319 | `c21047d8c5a3ad73efee781ef657c8a8cdf559b2f1fdc61a8ff32ec0ae0b30c1` | Portable validado en la cuenta estándar aislada |
-| `CVPass-0.2.0-x86_64.AppImage` | 162157885 | `072e2036208330a8c1e4519c057a614236ea1fd73570c9993ff3726296dfe51b` | Hash verificado y repetido en CI; binario pendiente de recuperar |
+| `CVPass-0.2.0-x86_64.AppImage` | 162157885 | `072e2036208330a8c1e4519c057a614236ea1fd73570c9993ff3726296dfe51b` | Descargado de Actions y verificado contra el hash de la regresión anterior |
 
 Los ejecutables de Windows carecen de firma. Los identificadores SHA-256
 anteriores corresponden a los binarios probados en el cliente. Los artefactos
 Windows generados independientemente por CI tienen su propio registro.
 
-## Entrega pendiente
+## Dónde están
 
-1. Con autorización de push, subir la rama de validación y esperar a que
-   Actions termine. El job Linux conserva solo el AppImage y sus sumas en
-   `cvpass-linux-x64-candidate` después de pasar inventario y arranque. Los
-   instaladores de CI y los resultados de interoperabilidad conservan sus
-   artefactos existentes.
-2. Descargar el AppImage de ese run. Comparar tamaño y SHA-256 con la tabla
-   y confirmar que las tres tareas de CI pasaron en el SHA del candidato.
-   Si cambia el hash, investigar la diferencia y registrar qué binario se
-   va a entregar con su evidencia.
-3. Preparar el `SHA256SUMS` de la futura release a partir de los tres
-   binarios verificados. El fichero de sumas versionado en la raíz corresponde
-   a 0.1.0. La carpeta local de preparación es `out/release-0.2.0/`, ignorada
-   por Git.
-4. Revisar el [borrador bilingüe](v0.2.0.md), los archivos y los hashes. La
-   fusión, el tag y la publicación de la release requieren autorización.
+- **Carpeta local** — `out/release-0.2.0/` contiene los tres binarios y
+  `SHA256SUMS` con sus tres entradas verificadas. El fichero de sumas de la
+  raíz sigue correspondiendo a 0.1.0.
+- **AppImage de CI** — se verificaron el ZIP de Actions, la lista de dos
+  archivos del ZIP, el tamaño del AppImage y su SHA-256. El resultado
+  coincide con el binario que pasó FUSE y extracción en el run anterior.
+  [Artefacto Linux del run 46189150074](https://github.com/alexandruraboaca00/cvpass/actions/runs/46189150074/artifacts/15280094322)
+- **Notas** — [borrador bilingüe de instalación y cambios](v0.2.0.md).
+
+La publicación adjuntará los tres binarios de la tabla y el `SHA256SUMS`
+conjunto. La fusión, el tag y la publicación de la Release quedan pendientes
+de autorización.
