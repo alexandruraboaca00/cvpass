@@ -1,9 +1,10 @@
 # Trabajo vigente: port Windows 0.2.0 (NO F10)
 
-Usuario autoriza `windows-support-v0.2.0`, CI nativo windows-latest, NSIS/portable
-solo como Actions artifacts y regresión Linux. No merge, tag ni Release 0.2.0.
-Main/v0.1.0 y sus assets públicos intactos. El soporte Windows de 0.2.0 se limita
-a Windows 11 x64 y requiere cerrar sus controles pendientes y la regresión Linux.
+La publicación de CVPass 0.2.0 está autorizada tras la aceptación de Windows 11
+x64 y la regresión Linux. Publicar en `alexandruraboaca00/cvpass` desde
+`windows-support-v0.2.0`, mediante integración en `main`, tag `v0.2.0` y
+release con los binarios verificados. El tag v0.1.0 y sus archivos públicos
+se conservan. El soporte Windows de 0.2.0 se limita a Windows 11 x64.
 Windows 10 queda sin probar, sin garantía de compatibilidad y fuera de los
 criterios de publicación. Mantener SQLite FULL/WAL, ACK durable, formatos,
 privacidad/offline y rutas Linux históricas. CVForge remoto permanece privado e

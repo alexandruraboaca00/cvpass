@@ -4,11 +4,11 @@
 
 <img src="assets/branding/logo-horizontal.png" alt="CVPass" width="420">
 
-Un editor de CV privado y offline para Linux, inspirado en los flujos de trabajo de Europass.
+Un editor de CV privado y sin conexión para Linux y Windows, inspirado en los flujos de trabajo de Europass.
 
 ## ¿Qué es CVPass?
 
-CVPass 0.1.0 es una aplicación de escritorio local para crear y gestionar CV en Linux x86_64. La biblioteca se guarda localmente; exportar sirve para compartir o crear copias portables.
+CVPass 0.2.0 es una aplicación de escritorio para crear y gestionar CV en Linux x86_64 y Windows 11 x64. La biblioteca se guarda en tu equipo. Exporta un PDF para compartir o un proyecto para transferir una copia editable.
 
 ## Características
 
@@ -27,28 +27,31 @@ Solo se utilizan datos demo sintéticos. Consulta [capturas y procedencia](docs/
 
 [Perfil maestro](docs/screenshots/profile.png) · [Editor](docs/screenshots/editor.png) · [Simple](docs/screenshots/simple.png) · [Lateral](docs/screenshots/lateral.png) · [Preview PDF](docs/screenshots/preview.png)
 
-La candidata **0.2.0** ha superado la aceptación en Windows 11 x64. Windows 10 queda sin probar y sin garantía de compatibilidad. Consulta las [notas de la candidata](docs/release/v0.2.0.md) y el [port Windows](docs/windows/PORTING.md).
-
-Los archivos de Linux y Windows, sus sumas verificadas y el estado de la publicación están en [Preparación de CVPass 0.2.0](docs/release/PREPARATION_0.2.0.md).
-
 ## Instalación
 
-La distribución principal es AppImage para **Linux x86_64**, en escritorios Linux compatibles. No se promete compatibilidad universal con todas las distribuciones. Descarga la AppImage y sus checksums desde la [release CVPass 0.1.0](https://github.com/alexandruraboaca00/cvpass/releases/tag/v0.1.0).
+Descarga el AppImage, los ejecutables de Windows y las sumas desde la [release CVPass 0.2.0](https://github.com/alexandruraboaca00/cvpass/releases/tag/v0.2.0). Consulta las [notas de la versión](docs/release/v0.2.0.md) y las [sumas verificadas](docs/release/PREPARATION_0.2.0.md).
+
+### Windows 11 x64
+
+- [Instalador](https://github.com/alexandruraboaca00/cvpass/releases/download/v0.2.0/CVPass-0.2.0-win-x64-Setup.exe) instala CVPass para tu cuenta.
+- [Portable](https://github.com/alexandruraboaca00/cvpass/releases/download/v0.2.0/CVPass-0.2.0-win-x64-Portable.exe) se abre directamente y usa la misma biblioteca local.
+
+Comprueba cada archivo con `Get-FileHash -Algorithm SHA256 <archivo>` en PowerShell y compara el resultado con [SHA256SUMS](https://github.com/alexandruraboaca00/cvpass/releases/download/v0.2.0/SHA256SUMS). Los ejecutables carecen de firma. Si Windows muestra un aviso, sigue la política de seguridad de tu equipo. Windows 10 queda sin probar y sin garantía de compatibilidad.
 
 ## AppImage
 
-Descarga [CVPass-0.1.0-x86_64.AppImage](https://github.com/alexandruraboaca00/cvpass/releases/download/v0.1.0/CVPass-0.1.0-x86_64.AppImage) y [SHA256SUMS](https://github.com/alexandruraboaca00/cvpass/releases/download/v0.1.0/SHA256SUMS), colócalos juntos y ejecuta:
+En un escritorio Linux x86_64 compatible, descarga [CVPass-0.2.0-x86_64.AppImage](https://github.com/alexandruraboaca00/cvpass/releases/download/v0.2.0/CVPass-0.2.0-x86_64.AppImage) y [SHA256SUMS](https://github.com/alexandruraboaca00/cvpass/releases/download/v0.2.0/SHA256SUMS). Colócalos juntos y ejecuta:
 
 ```sh
-sha256sum -c SHA256SUMS
-chmod +x CVPass-0.1.0-x86_64.AppImage
-./CVPass-0.1.0-x86_64.AppImage
+sha256sum --ignore-missing -c SHA256SUMS
+chmod +x CVPass-0.2.0-x86_64.AppImage
+./CVPass-0.2.0-x86_64.AppImage
 ```
 
 No necesitas Node, npm, VS Code ni servidor de desarrollo para usarla. FUSE debe funcionar para montarla normalmente. Si el montaje no está disponible, el runtime permite:
 
 ```sh
-APPIMAGE_EXTRACT_AND_RUN=1 ./CVPass-0.1.0-x86_64.AppImage
+APPIMAGE_EXTRACT_AND_RUN=1 ./CVPass-0.2.0-x86_64.AppImage
 ```
 
 No desactives el sandbox de Chromium como solución. El build local se genera en `out/f9/`.
@@ -95,7 +98,7 @@ Las bibliotecas CVForge 0.1.0, `.cvproj` CV/workspace y payloads PDF propios com
 
 ## Limitaciones actuales
 
-Solo Linux x86_64 y Simple/Lateral. Sin OCR, reconstrucción PDF genérica, importación Europass universal, traducción automática de producción, cloud, cuentas, sync ni auto-update. PDF/UA y accesibilidad completa no certificados. Un historial grande añade coste de lectura/copia (diagnóstico con 50 revisiones: Confirmar p95 316,6 ms, fuera del corpus oficial). Véanse [compatibilidad y límites](docs/release/PREPARATION.md).
+Compatible con Windows 11 x64 y escritorios Linux x86_64 compatibles. Las plantillas disponibles son Simple y Lateral. Sin OCR, reconstrucción PDF genérica, importación Europass universal, traducción automática de producción, cloud, cuentas, sync ni auto-update. PDF/UA y accesibilidad completa no certificados. Un historial grande añade coste de lectura/copia (diagnóstico con 50 revisiones: Confirmar p95 316,6 ms, fuera del corpus oficial). Véanse [compatibilidad y límites](docs/release/PREPARATION.md).
 
 ## Compilar desde el código
 

@@ -31,8 +31,8 @@ Windows generados independientemente por CI tienen su propio registro.
   archivos del ZIP, el tamaño del AppImage y su SHA-256. El resultado
   coincide con el binario que pasó FUSE y extracción en el run anterior.
   [Artefacto Linux del run 46189150074](https://github.com/alexandruraboaca00/cvpass/actions/runs/46189150074/artifacts/15280094322)
-- **Notas** — [borrador bilingüe de instalación y cambios](v0.2.0.md).
+- **Notas** — [instalación y cambios, en español e inglés](v0.2.0.md).
 
-La publicación adjuntará los tres binarios de la tabla y el `SHA256SUMS`
-conjunto. La fusión, el tag y la publicación de la Release quedan pendientes
-de autorización.
+La publicación autorizada incluye los tres binarios de la tabla y el
+`SHA256SUMS` conjunto. Consulta el estado y las descargas en
+[GitHub Releases](https://github.com/alexandruraboaca00/cvpass/releases/tag/v0.2.0).

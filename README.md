@@ -4,11 +4,11 @@
 
 <img src="assets/branding/logo-horizontal.png" alt="CVPass" width="420">
 
-CVPass is a private, offline CV editor for Linux, inspired by Europass workflows.
+CVPass is a private, offline CV editor for Linux and Windows, inspired by Europass workflows.
 
 ## What is CVPass?
 
-CVPass 0.1.0 is a local desktop application for creating and managing CVs. It is intended for Linux x86_64. Your library is saved locally; exporting is for sharing or making portable copies.
+CVPass 0.2.0 is a desktop application for creating and managing CVs on Linux x86_64 and Windows 11 x64. Your library is saved locally. Export a PDF to share or a project to transfer an editable copy.
 
 ## Features
 
@@ -27,28 +27,31 @@ Only synthetic demo data is used. See [screenshots and their provenance](docs/sc
 
 [Master profile](docs/screenshots/profile.png) · [Editor](docs/screenshots/editor.png) · [Simple](docs/screenshots/simple.png) · [Lateral](docs/screenshots/lateral.png) · [PDF preview](docs/screenshots/preview.png)
 
-Windows 11 x64 has passed acceptance for the **0.2.0 candidate**. Windows 10 is untested and carries no compatibility guarantee. See the [candidate notes](docs/release/v0.2.0.md) and [Windows porting](docs/windows/PORTING.md).
-
-For the Linux and Windows candidate filenames, verified hashes and release status, see [CVPass 0.2.0 release preparation](docs/release/PREPARATION_0.2.0.md).
-
 ## Installation
 
-The primary distribution is AppImage for **Linux x86_64**, on compatible desktop Linux systems. Universal distribution compatibility is not promised. Download the AppImage and checksums from the [CVPass 0.1.0 release](https://github.com/alexandruraboaca00/cvpass/releases/tag/v0.1.0).
+Download the AppImage, Windows executables and checksums from the [CVPass 0.2.0 release](https://github.com/alexandruraboaca00/cvpass/releases/tag/v0.2.0). See the [release notes](docs/release/v0.2.0.md) and [verified hashes](docs/release/PREPARATION_0.2.0.md).
+
+### Windows 11 x64
+
+- [Setup](https://github.com/alexandruraboaca00/cvpass/releases/download/v0.2.0/CVPass-0.2.0-win-x64-Setup.exe) installs CVPass for your account.
+- [Portable](https://github.com/alexandruraboaca00/cvpass/releases/download/v0.2.0/CVPass-0.2.0-win-x64-Portable.exe) runs directly and uses the same local library.
+
+Use `Get-FileHash -Algorithm SHA256 <file>` in PowerShell and compare the result with [SHA256SUMS](https://github.com/alexandruraboaca00/cvpass/releases/download/v0.2.0/SHA256SUMS). The executables are unsigned. Follow your Windows security policy if it shows a warning. Windows 10 is untested and carries no compatibility guarantee.
 
 ## AppImage
 
-Download [CVPass-0.1.0-x86_64.AppImage](https://github.com/alexandruraboaca00/cvpass/releases/download/v0.1.0/CVPass-0.1.0-x86_64.AppImage) and [SHA256SUMS](https://github.com/alexandruraboaca00/cvpass/releases/download/v0.1.0/SHA256SUMS), place them together and run:
+On a compatible Linux x86_64 desktop, download [CVPass-0.2.0-x86_64.AppImage](https://github.com/alexandruraboaca00/cvpass/releases/download/v0.2.0/CVPass-0.2.0-x86_64.AppImage) and [SHA256SUMS](https://github.com/alexandruraboaca00/cvpass/releases/download/v0.2.0/SHA256SUMS). Place them together and run:
 
 ```sh
-sha256sum -c SHA256SUMS
-chmod +x CVPass-0.1.0-x86_64.AppImage
-./CVPass-0.1.0-x86_64.AppImage
+sha256sum --ignore-missing -c SHA256SUMS
+chmod +x CVPass-0.2.0-x86_64.AppImage
+./CVPass-0.2.0-x86_64.AppImage
 ```
 
 You do not need Node, npm, VS Code or a development server to run it. FUSE must work for normal mounting. If mounting is unavailable, the runtime supports:
 
 ```sh
-APPIMAGE_EXTRACT_AND_RUN=1 ./CVPass-0.1.0-x86_64.AppImage
+APPIMAGE_EXTRACT_AND_RUN=1 ./CVPass-0.2.0-x86_64.AppImage
 ```
 
 Do not disable the Chromium sandbox as a workaround. The local build is in `out/f9/`.
@@ -95,7 +98,7 @@ CVForge 0.1.0 libraries, compatible `.cvproj` CV/workspace backups and own PDF p
 
 ## Current Limitations
 
-Linux x86_64 only; Simple/Lateral only. No OCR, generic PDF reconstruction, universal Europass import, production automatic translation, cloud, accounts, sync or auto-update. PDF/UA and complete accessibility are not certified. Large histories have additional read/copy cost (50-revision diagnostic: Confirm p95 316.6 ms, outside the official acceptance corpus). See [compatibility and limitations](docs/release/PREPARATION.md).
+The supported platforms are Windows 11 x64 and compatible Linux x86_64 desktops. Templates are Simple and Lateral. No OCR, generic PDF reconstruction, universal Europass import, production automatic translation, cloud, accounts, sync or auto-update. PDF/UA and complete accessibility are not certified. Large histories have additional read/copy cost (50-revision diagnostic: Confirm p95 316.6 ms, outside the official acceptance corpus). See [compatibility and limitations](docs/release/PREPARATION.md).
 
 ## Build from Source
 
