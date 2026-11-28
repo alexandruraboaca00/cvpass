@@ -84,6 +84,15 @@ jobs:
           name: cvpass-linux-interop
           path: out/linux-interop/*
           retention-days: 14
+      - name: Preserve validated Linux candidate
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cvpass-linux-x64-candidate
+          path: |
+            out/f9/CVPass-0.2.0-x86_64.AppImage
+            out/f9/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
   windows:
     needs: linux-export
     runs-on: windows-latest
