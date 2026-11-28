@@ -123,6 +123,31 @@ non-elevated installation remains unchecked and is non-blocking for this phase.
 Synthetic evidence is local under `out/windows-local/smoke-installed/` and
 `out/windows-local/renderer-offline/`.
 
+## Final Windows 11 desktop controls
+
+The installed executable, ASAR and SQLite binding matched the previously
+validated candidate. The installer SHA-256 is unchanged.
+
+- **Native dialogs PASS.** Windows UI Automation cancelled the native Open
+  dialog, selected a synthetic project from a path with spaces and Unicode,
+  and selected a synthetic PNG. CVPass confirmed the import and persisted the
+  replacement photo. Real Save As dialogs accepted prefilled Unicode paths
+  for PDF and project. The project decoded successfully, the PDF hash matched
+  the preview, and no extension was duplicated. Each check used an isolated
+  profile.
+- **Physical scaling PASS.** At 1920×1080, Electron reported actual Windows
+  scale factors 100%, 125% and 150% without forcing a device scale factor.
+  The personal-data modal could scroll and its confirmation button was
+  visible. The PDF preview was ready and the export button visible. Windows
+  was restored to the starting 125% scale.
+- **Isolated standard-account lifecycle PASS.** The candidate installed per
+  user from a clean account running without administrator privileges.
+  Uninstall removed the executable and both shortcuts while preserving the
+  synthetic database SHA-256. Reinstall preserved the hash and opened the
+  synthetic CV, which remained editable. The Portable executable then
+  opened the edited CV through the same roaming database. The trial used only
+  the isolated installation. The test account was disabled afterward.
+
 ## W-01–W-20 on this Windows 11 client
 
 The matrix carries forward verified evidence for the unchanged Windows artifact.
@@ -143,12 +168,12 @@ The matrix carries forward verified evidence for the unchanged Windows artifact.
 | W-12 | Library backup | PASS | Restore into empty workspace and reopen |
 | W-13 | Photo/assets | PASS | Packaged photo and backup checks |
 | W-14 | Languages | PASS | UI and document locales and persisted decisions |
-| W-15 | Installer | PASS | User observed wizard, per-user install, Start menu icon and launch. Strict non-elevation remains unchecked and is non-blocking for this phase |
-| W-16 | Uninstall/reinstall | PENDING on Windows 11 | Uninstall retention passed in CI. Isolated standard-account uninstall and reinstall remain on the client |
-| W-17 | Portable | PENDING on Windows 11 | Build, checksum and signature passed. CI also verified launch and roaming data. Isolated client launch remains |
+| W-15 | Installer | PASS | User observed wizard, Start menu icon and launch. Isolated standard-account installation also passed |
+| W-16 | Uninstall/reinstall | PASS | Isolated account verified removal, database hash retention, reopen and edit |
+| W-17 | Portable | PASS | An isolated standard account reopened the edited CV from the roaming database |
 | W-18 | Offline | PENDING | Renderer offline emulation passed. Physical disconnection remains |
 | W-19 | Linux and Windows interoperability | PASS (CI) | Export and import in both directions on [run 44629022556](https://github.com/alexandruraboaca00/cvpass/actions/runs/44629022556) |
-| W-20 | GUI/scaling and native controls | PENDING | Simulated scaling and native Save As cancellation passed. Physical scaling and native file selection/save confirmation remain |
+| W-20 | GUI/scaling and native controls | PASS | Native Open and Save As; real 100%, 125% and 150% at 1920×1080 |
 
 Windows support for 0.2.0 is scoped to **Windows 11 x64**. Windows 10 remains
 **NO VALIDADO**, without a compatibility guarantee, and is **N/A** as a release
